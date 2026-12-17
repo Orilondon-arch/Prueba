@@ -1,0 +1,3937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OL 3D STUDIO | Diseño e Impresión 3D</title>
+    <meta name="description" content="Diseño y fabricación por impresión 3D a medida. Nosotros, piezas personalizadas, catálogo, calculadora y seguimiento de pedidos.">
+
+    <link rel="icon" type="image/jpeg" href="logo.jpeg">
+    <link rel="apple-touch-icon" href="logo.jpeg">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="OL 3D STUDIO | Diseño e Impresión 3D">
+    <meta property="og:description" content="Piezas 3D personalizadas, catálogo, calculadora rápida y rastreo de pedidos.">
+    <meta property="og:image" content="logo.jpeg">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --fondo-claro: #F6F9F8;
+            --superficie-suave: #EBF2F0;
+            --blanco-puro: #FFFFFF;
+            --negro-estudio: #11181C;
+            --negro-tarjeta: #182227;
+            --verde-logo: #16796F;
+            --verde-logo-hover: #1E9689;
+            --verde-menta: #38B2A3;
+            --verde-suave: #E3F3F0;
+            --gris-texto: #425259;
+            --gris-borde: #D3E2DF;
+            --borde-oscuro-suave: rgba(56, 178, 163, 0.22);
+            --sombra-suave: 0 10px 26px rgba(17, 24, 28, 0.05);
+            --sombra-elevada: 0 16px 34px rgba(17, 24, 28, 0.08);
+            --sombra-oscura: 0 12px 28px rgba(0, 0, 0, 0.20);
+            --sombra-oscura-hover: 0 18px 36px rgba(0, 0, 0, 0.28);
+            --transicion-suave: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        h1, h2, h3, h4, .nav-marca span, .codigo-pill, .ticket-codigo-grande {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        body {
+            background-color: var(--fondo-claro);
+            color: var(--negro-estudio);
+            font-size: 16px;
+            line-height: 1.65;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- CARGA Y ESTADOS --- */
+        .spinner-btn {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border: 2.5px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #FFFFFF;
+            border-radius: 50%;
+            animation: girarSpinner 0.75s linear infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes girarSpinner {
+            to { transform: rotate(360deg); }
+        }
+
+        button:disabled {
+            opacity: 0.72;
+            cursor: not-allowed !important;
+            transform: none !important;
+        }
+
+        .banner-cargando-rastreo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 1.4rem;
+            background-color: var(--negro-tarjeta);
+            border: 1px solid rgba(56, 178, 163, 0.35);
+            border-radius: 16px;
+            color: #E2E8F0;
+            font-size: 0.98rem;
+            font-weight: 600;
+        }
+
+        /* --- BARRA SUPERIOR --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(246, 249, 248, 0.94);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--gris-borde);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .nav-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-marca {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: var(--negro-estudio);
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: opacity var(--transicion-suave);
+        }
+
+        .nav-marca:hover {
+            opacity: 0.85;
+        }
+
+        .nav-marca img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+            border-radius: 9px;
+            border: 1px solid var(--gris-borde);
+        }
+
+        .btn-menu-movil {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background-color: var(--blanco-puro);
+            color: var(--negro-estudio);
+            border: 1px solid var(--gris-borde);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave), border-color var(--transicion-suave);
+        }
+
+        .nav-enlaces {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--gris-texto);
+            font-weight: 600;
+            font-size: 0.92rem;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all var(--transicion-suave);
+        }
+
+        .nav-btn:hover {
+            color: var(--negro-estudio);
+            background-color: var(--superficie-suave);
+        }
+
+        .nav-btn.activo {
+            background-color: var(--negro-estudio);
+            color: var(--blanco-puro);
+        }
+
+        .nav-btn-admin {
+            background-color: var(--verde-suave);
+            color: var(--verde-logo);
+            border: 1px solid rgba(22, 121, 111, 0.35);
+        }
+
+        .nav-btn-admin:hover {
+            background-color: #D2ECE7;
+            color: var(--verde-logo);
+        }
+
+        .nav-btn-admin.activo {
+            background-color: var(--verde-logo);
+            color: var(--blanco-puro);
+        }
+
+        /* --- VISTAS --- */
+        .vista {
+            display: none;
+            flex: 1;
+            padding-top: 66px;
+            animation: entrarVista 0.3s ease-out;
+        }
+
+        .vista.activa {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes entrarVista {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .etiqueta-top {
+            display: inline-block;
+            background-color: var(--verde-suave);
+            color: var(--verde-logo);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            padding: 5px 12px;
+            border-radius: 50px;
+            margin-bottom: 0.85rem;
+        }
+
+        /* --- INICIO --- */
+        .fachada {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2.8rem 1.5rem;
+            background: radial-gradient(circle at top, #EAF3F0 0%, var(--fondo-claro) 65%);
+        }
+
+        .contenido-fachada {
+            max-width: 640px;
+            width: 100%;
+            background: var(--blanco-puro);
+            padding: 3rem 2.2rem;
+            border-radius: 26px;
+            border: 1px solid var(--gris-borde);
+            box-shadow: var(--sombra-suave);
+            transition: box-shadow var(--transicion-suave), border-color var(--transicion-suave);
+        }
+
+        .contenido-fachada:hover {
+            box-shadow: var(--sombra-elevada);
+            border-color: rgba(22, 121, 111, 0.25);
+        }
+
+        .logo-fachada {
+            width: 116px;
+            height: 116px;
+            object-fit: contain;
+            margin-bottom: 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--gris-borde);
+            box-shadow: 0 6px 16px rgba(17, 24, 28, 0.06);
+        }
+
+        h1 {
+            font-size: 2.9rem;
+            font-weight: 700;
+            color: var(--negro-estudio);
+            margin-bottom: 0.8rem;
+            line-height: 1.12;
+        }
+
+        .mensaje-minimalista {
+            font-size: 1.05rem;
+            color: var(--gris-texto);
+            line-height: 1.7;
+            max-width: 490px;
+            margin: 0 auto 1.8rem auto;
+        }
+
+        .grupo-botones-inicio {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+
+        .boton-entrar {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--verde-logo);
+            color: var(--blanco-puro);
+            padding: 13px 26px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(22, 121, 111, 0.18);
+            transition: background-color var(--transicion-suave), transform var(--transicion-suave), box-shadow var(--transicion-suave);
+        }
+
+        .boton-entrar:hover {
+            background-color: var(--verde-logo-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(22, 121, 111, 0.24);
+        }
+
+        .boton-secundario-inicio {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--superficie-suave);
+            color: var(--negro-estudio);
+            padding: 13px 22px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            border-radius: 12px;
+            border: 1px solid var(--gris-borde);
+            cursor: pointer;
+            transition: background-color var(--transicion-suave), border-color var(--transicion-suave), transform var(--transicion-suave);
+        }
+
+        .boton-secundario-inicio:hover {
+            background-color: #DCEAE6;
+            border-color: rgba(22, 121, 111, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .puntos-clave-inicio {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem 1.4rem;
+            margin-top: 2rem;
+            padding-top: 1.4rem;
+            border-top: 1px solid var(--superficie-suave);
+            font-size: 0.9rem;
+            color: var(--gris-texto);
+        }
+
+        /* --- NOSOTROS --- */
+        .seccion-nosotros {
+            flex: 1;
+            background-color: var(--fondo-claro);
+            padding: 3.4rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .contenedor-nosotros {
+            max-width: 860px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .tarjeta-nosotros-principal {
+            background-color: var(--blanco-puro);
+            border: 1px solid var(--gris-borde);
+            border-radius: 22px;
+            padding: 2.2rem;
+            box-shadow: var(--sombra-suave);
+            transition: box-shadow var(--transicion-suave), border-color var(--transicion-suave);
+        }
+
+        .tarjeta-nosotros-principal:hover {
+            box-shadow: var(--sombra-elevada);
+            border-color: rgba(22, 121, 111, 0.22);
+        }
+
+        .tarjeta-nosotros-principal h2 {
+            font-size: 2.1rem;
+            color: var(--negro-estudio);
+            margin-bottom: 0.75rem;
+        }
+
+        .tarjeta-nosotros-principal p {
+            color: var(--gris-texto);
+            font-size: 1rem;
+            line-height: 1.72;
+            margin-bottom: 1rem;
+        }
+
+        .tarjeta-nosotros-principal p:last-child {
+            margin-bottom: 0;
+        }
+
+        .grid-pilares-nosotros {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .pilar-nosotros {
+            background-color: var(--blanco-puro);
+            border: 1px solid var(--gris-borde);
+            border-radius: 18px;
+            padding: 1.5rem;
+            box-shadow: var(--sombra-suave);
+            transition: transform var(--transicion-suave), border-color var(--transicion-suave), box-shadow var(--transicion-suave);
+        }
+
+        .pilar-nosotros:hover {
+            transform: translateY(-3px);
+            border-color: rgba(22, 121, 111, 0.35);
+            box-shadow: var(--sombra-elevada);
+        }
+
+        .pilar-nosotros h3 {
+            font-size: 1.15rem;
+            color: var(--negro-estudio);
+            margin-bottom: 0.45rem;
+        }
+
+        .pilar-nosotros p {
+            font-size: 0.94rem;
+            color: var(--gris-texto);
+            line-height: 1.6;
+        }
+
+        .barra-accion-nosotros {
+            background-color: var(--negro-estudio);
+            color: var(--blanco-puro);
+            border: 1px solid rgba(56, 178, 163, 0.2);
+            border-radius: 20px;
+            padding: 1.65rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: var(--sombra-oscura);
+        }
+
+        .barra-accion-nosotros h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .barra-accion-nosotros p {
+            color: #CBD5E1;
+            font-size: 0.94rem;
+        }
+
+        /* --- SERVICIOS --- */
+        .contenido-pagina {
+            flex: 1;
+            background-color: var(--negro-estudio);
+            color: var(--fondo-claro);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3.6rem 2rem;
+        }
+
+        .encabezado-seccion {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .encabezado-seccion span {
+            color: var(--verde-menta);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .encabezado-seccion h2 {
+            font-size: 2.3rem;
+            font-weight: 700;
+            color: var(--blanco-puro);
+            margin-top: 0.35rem;
+        }
+
+        .grid-opciones {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 1.6rem;
+            max-width: 1020px;
+            width: 100%;
+        }
+
+        .tarjeta-opcion {
+            background-color: var(--negro-tarjeta);
+            border: 1px solid var(--borde-oscuro-suave);
+            border-radius: 20px;
+            padding: 2rem 1.8rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--sombra-oscura);
+            transition: transform var(--transicion-suave), border-color var(--transicion-suave), box-shadow var(--transicion-suave);
+        }
+
+        .tarjeta-opcion:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 178, 163, 0.45);
+            box-shadow: var(--sombra-oscura-hover);
+        }
+
+        .tarjeta-opcion h3 {
+            font-size: 1.5rem;
+            color: var(--blanco-puro);
+            margin-bottom: 0.65rem;
+        }
+
+        .tarjeta-opcion p {
+            color: #CBD5E1;
+            font-size: 0.98rem;
+            line-height: 1.65;
+            margin-bottom: 1.6rem;
+        }
+
+        .boton-opcion {
+            align-self: flex-start;
+            background-color: var(--verde-logo);
+            color: var(--blanco-puro);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave), transform var(--transicion-suave);
+        }
+
+        .boton-opcion:hover {
+            background-color: var(--verde-logo-hover);
+            transform: translateY(-1px);
+        }
+
+        /* --- COTIZAR IDEA --- */
+        .seccion-contacto {
+            flex: 1;
+            background-color: var(--fondo-claro);
+            padding: 3.2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .contenedor-contacto {
+            max-width: 760px;
+            width: 100%;
+        }
+
+        .boton-volver, .boton-volver-claro {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: none;
+            border: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-bottom: 0.9rem;
+            padding: 4px 0;
+            transition: opacity var(--transicion-suave), transform var(--transicion-suave);
+        }
+
+        .boton-volver:hover, .boton-volver-claro:hover {
+            opacity: 0.85;
+            transform: translateX(-2px);
+        }
+
+        .boton-volver {
+            color: var(--verde-logo);
+        }
+
+        .boton-volver-claro {
+            color: var(--verde-menta);
+        }
+
+        .cabecera-cotizar {
+            margin-bottom: 1.5rem;
+        }
+
+        .cabecera-cotizar h2 {
+            font-size: 2.1rem;
+            color: var(--negro-estudio);
+            margin-bottom: 0.4rem;
+        }
+
+        .cabecera-cotizar p {
+            color: var(--gris-texto);
+            font-size: 1rem;
+        }
+
+        .formulario-box {
+            background-color: var(--blanco-puro);
+            border: 1px solid var(--gris-borde);
+            border-radius: 22px;
+            padding: 2rem;
+            box-shadow: var(--sombra-suave);
+        }
+
+        .fila-doble {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .grupo-campo {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+
+        .grupo-campo label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.94rem;
+            color: var(--negro-estudio);
+            margin-bottom: 0.35rem;
+        }
+
+        .grupo-campo input[type="text"],
+        .grupo-campo input[type="email"],
+        .grupo-campo input[type="tel"],
+        .grupo-campo input[type="number"],
+        .grupo-campo select,
+        .grupo-campo textarea {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid var(--gris-borde);
+            border-radius: 11px;
+            font-size: 0.96rem;
+            color: var(--negro-estudio);
+            background-color: var(--fondo-claro);
+            transition: border-color var(--transicion-suave), background-color var(--transicion-suave), box-shadow var(--transicion-suave);
+        }
+
+        .grupo-campo input:focus,
+        .grupo-campo select:focus,
+        .grupo-campo textarea:focus {
+            outline: none;
+            border-color: var(--verde-logo);
+            background-color: var(--blanco-puro);
+            box-shadow: 0 0 0 3px rgba(22, 121, 111, 0.12);
+        }
+
+        .grupo-campo textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .caja-adjuntar {
+            border: 1px dashed rgba(22, 121, 111, 0.35);
+            background-color: var(--fondo-claro);
+            border-radius: 12px;
+            padding: 0.85rem;
+            transition: border-color var(--transicion-suave), background-color var(--transicion-suave);
+        }
+
+        .caja-adjuntar:hover {
+            border-color: var(--verde-logo);
+            background-color: #F0F7F5;
+        }
+
+        .fila-adjuntar-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-subir-foto {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: var(--negro-estudio);
+            color: var(--blanco-puro);
+            border: none;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave);
+        }
+
+        .btn-subir-foto:hover {
+            background-color: #1F2B32;
+        }
+
+        .texto-formatos {
+            font-size: 0.82rem;
+            color: var(--gris-texto);
+        }
+
+        .lista-previews {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-preview {
+            width: 58px;
+            height: 58px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--gris-borde);
+            background-color: var(--blanco-puro);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px;
+            text-align: center;
+        }
+
+        .item-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .nota-adjunto-canal {
+            display: none;
+            font-size: 0.82rem;
+            color: var(--verde-logo);
+            font-weight: 600;
+            margin-top: 0.4rem;
+        }
+
+        .grupo-botones-envio {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.9rem;
+            margin-top: 0.6rem;
+        }
+
+        .boton-enviar {
+            width: 100%;
+            border: none;
+            padding: 13px 16px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            border-radius: 11px;
+            cursor: pointer;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: background-color var(--transicion-suave), transform var(--transicion-suave), box-shadow var(--transicion-suave);
+        }
+
+        .boton-whatsapp {
+            background-color: var(--verde-logo);
+            color: var(--blanco-puro);
+            box-shadow: 0 6px 14px rgba(22, 121, 111, 0.16);
+        }
+
+        .boton-whatsapp:hover {
+            background-color: var(--verde-logo-hover);
+            transform: translateY(-1px);
+        }
+
+        .boton-gmail {
+            background-color: var(--negro-estudio);
+            color: var(--blanco-puro);
+        }
+
+        .boton-gmail:hover {
+            background-color: #1F2B32;
+            transform: translateY(-1px);
+        }
+
+        .mensaje-exito {
+            display: none;
+            margin-top: 1.1rem;
+            padding: 1rem;
+            background-color: var(--verde-suave);
+            border: 1px solid rgba(22, 121, 111, 0.35);
+            border-radius: 12px;
+            font-size: 0.94rem;
+        }
+
+        /* --- CALCULADORA --- */
+        .seccion-calculadora {
+            flex: 1;
+            background-color: var(--fondo-claro);
+            padding: 3.2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .contenedor-calculadora {
+            max-width: 1020px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 1.8rem;
+            align-items: start;
+        }
+
+        .panel-calc-controles {
+            background-color: var(--blanco-puro);
+            border: 1px solid var(--gris-borde);
+            border-radius: 22px;
+            padding: 2rem;
+            box-shadow: var(--sombra-suave);
+        }
+
+        .panel-calc-controles h2 {
+            font-size: 2rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .panel-calc-controles > p {
+            color: var(--gris-texto);
+            font-size: 0.96rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .grid-tamanos {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.65rem;
+        }
+
+        .btn-tamano-calc {
+            text-align: left;
+            padding: 0.8rem 0.95rem;
+            border: 1px solid var(--gris-borde);
+            border-radius: 12px;
+            background-color: var(--fondo-claro);
+            cursor: pointer;
+            transition: border-color var(--transicion-suave), background-color var(--transicion-suave), transform var(--transicion-suave);
+        }
+
+        .btn-tamano-calc:hover {
+            border-color: rgba(22, 121, 111, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-tamano-calc.activo {
+            border-color: var(--verde-logo);
+            background-color: var(--verde-suave);
+            box-shadow: 0 0 0 2px rgba(22, 121, 111, 0.12);
+        }
+
+        .btn-tamano-calc strong {
+            display: block;
+            font-size: 0.92rem;
+            color: var(--negro-estudio);
+        }
+
+        .btn-tamano-calc span {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--gris-texto);
+        }
+
+        .estado-color-calc-texto {
+            display: block;
+            margin-top: 0.35rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--verde-logo);
+        }
+
+        .estado-color-calc-texto.estado-agotado {
+            color: #B91C1C;
+        }
+
+        .estado-color-calc-texto.estado-por_confirmar {
+            color: #B45309;
+        }
+
+        .fila-cantidad-calc {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .fila-cantidad-calc input[type="range"] {
+            flex: 1;
+            accent-color: var(--verde-logo);
+        }
+
+        .fila-cantidad-calc input[type="number"] {
+            width: 80px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .badge-descuento {
+            display: inline-block;
+            margin-top: 0.4rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--verde-logo);
+        }
+
+        .panel-calc-resultado {
+            background-color: var(--negro-estudio);
+            color: var(--blanco-puro);
+            border: 1px solid var(--borde-oscuro-suave);
+            border-radius: 22px;
+            padding: 2rem;
+            box-shadow: var(--sombra-oscura);
+            position: sticky;
+            top: 90px;
+        }
+
+        .etiqueta-resultado {
+            display: inline-block;
+            background-color: rgba(56, 178, 163, 0.18);
+            color: var(--verde-menta);
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 50px;
+            margin-bottom: 0.8rem;
+        }
+
+        .precio-rango {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 0.3rem;
+        }
+
+        .precio-unitario-info {
+            font-size: 0.92rem;
+            color: #CBD5E1;
+            margin-bottom: 1.2rem;
+        }
+
+        .desglose-calc {
+            list-style: none;
+            border-top: 1px solid #2A3B42;
+            border-bottom: 1px solid #2A3B42;
+            padding: 0.9rem 0;
+            margin-bottom: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            font-size: 0.9rem;
+        }
+
+        .desglose-calc li {
+            display: flex;
+            justify-content: space-between;
+            color: #94A3B8;
+        }
+
+        .desglose-calc li strong {
+            color: var(--blanco-puro);
+        }
+
+        .nota-calc {
+            font-size: 0.84rem;
+            color: #94A3B8;
+            margin-bottom: 1.2rem;
+        }
+
+        .grupo-acciones-calc {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .btn-usar-calculo {
+            width: 100%;
+            background-color: var(--verde-logo);
+            color: var(--blanco-puro);
+            border: none;
+            padding: 12px 16px;
+            border-radius: 11px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave), transform var(--transicion-suave);
+        }
+
+        .btn-usar-calculo:hover {
+            background-color: var(--verde-logo-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-calc-whatsapp {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--blanco-puro);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 11px 16px;
+            border-radius: 11px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave), border-color var(--transicion-suave);
+        }
+
+        .btn-calc-whatsapp:hover {
+            background-color: rgba(255, 255, 255, 0.14);
+            border-color: rgba(56, 178, 163, 0.45);
+        }
+
+        /* --- CATÁLOGO --- */
+        .seccion-catalogo {
+            flex: 1;
+            background-color: var(--negro-estudio);
+            color: var(--fondo-claro);
+            padding: 3.2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cabecera-catalogo {
+            max-width: 1040px;
+            width: 100%;
+            margin-bottom: 1.4rem;
+        }
+
+        .cabecera-catalogo h2 {
+            font-size: 2.2rem;
+            color: var(--blanco-puro);
+            margin-bottom: 0.4rem;
+        }
+
+        .cabecera-catalogo p {
+            color: #CBD5E1;
+            font-size: 1rem;
+        }
+
+        .filtros-catalogo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            max-width: 1040px;
+            width: 100%;
+            margin-bottom: 1.8rem;
+        }
+
+        .btn-filtro {
+            background-color: var(--negro-tarjeta);
+            color: #CBD5E1;
+            border: 1px solid #2A3B42;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave), color var(--transicion-suave), border-color var(--transicion-suave);
+        }
+
+        .btn-filtro:hover {
+            border-color: rgba(56, 178, 163, 0.45);
+            color: var(--blanco-puro);
+        }
+
+        .btn-filtro.activo {
+            background-color: var(--verde-logo);
+            color: var(--blanco-puro);
+            border-color: var(--verde-menta);
+        }
+
+        .grid-catalogo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            max-width: 1040px;
+            width: 100%;
+        }
+
+        .tarjeta-producto {
+            background-color: var(--negro-tarjeta);
+            border: 1px solid #2A3B42;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--sombra-oscura);
+            transition: transform var(--transicion-suave), border-color var(--transicion-suave), box-shadow var(--transicion-suave);
+        }
+
+        .tarjeta-producto:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 178, 163, 0.45);
+            box-shadow: var(--sombra-oscura-hover);
+        }
+
+        .imagen-producto {
+            height: 200px;
+            background-color: #0E1418;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .imagen-producto img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s ease;
+        }
+
+        .tarjeta-producto:hover .imagen-producto img {
+            transform: scale(1.03);
+        }
+
+        .badge-categoria {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: rgba(17, 24, 28, 0.86);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--blanco-puro);
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 50px;
+        }
+
+        .info-producto {
+            padding: 1.35rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .info-producto h3 {
+            font-size: 1.25rem;
+            color: var(--blanco-puro);
+            margin-bottom: 0.45rem;
+        }
+
+        .info-producto p {
+            color: #CBD5E1;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            margin-bottom: 1rem;
+        }
+
+        .detalles-producto {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #94A3B8;
+            border-top: 1px solid #2A3B42;
+            padding-top: 0.8rem;
+            margin-top: auto;
+            margin-bottom: 0.9rem;
+        }
+
+        .detalles-producto strong {
+            color: var(--blanco-puro);
+        }
+
+        .btn-pedir-catalogo {
+            width: 100%;
+            background-color: var(--verde-logo);
+            color: var(--blanco-puro);
+            border: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave), transform var(--transicion-suave);
+        }
+
+        .btn-pedir-catalogo:hover {
+            background-color: var(--verde-logo-hover);
+            transform: translateY(-1px);
+        }
+
+        /* --- RASTREO --- */
+        .seccion-rastreo {
+            flex: 1;
+            background-color: var(--negro-estudio);
+            color: var(--fondo-claro);
+            padding: 3.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .caja-buscador-rastreo {
+            max-width: 680px;
+            width: 100%;
+            background-color: var(--negro-tarjeta);
+            border: 1px solid var(--borde-oscuro-suave);
+            border-radius: 20px;
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--sombra-oscura);
+        }
+
+        .caja-buscador-rastreo p {
+            color: #CBD5E1;
+            font-size: 0.96rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .fila-busqueda-rastreo {
+            display: flex;
+            gap: 0.7rem;
+        }
+
+        .fila-busqueda-rastreo input {
+            flex: 1;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #32464F;
+            background-color: var(--negro-estudio);
+            color: var(--blanco-puro);
+            font-size: 0.98rem;
+            transition: border-color var(--transicion-suave), box-shadow var(--transicion-suave);
+        }
+
+        .fila-busqueda-rastreo input:focus {
+            outline: none;
+            border-color: var(--verde-menta);
+            box-shadow: 0 0 0 3px rgba(56, 178, 163, 0.16);
+        }
+
+        .btn-buscar-rastreo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: var(--verde-logo);
+            color: var(--blanco-puro);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave);
+        }
+
+        .btn-buscar-rastreo:hover {
+            background-color: var(--verde-logo-hover);
+        }
+
+        .contenedor-resultados-rastreo {
+            max-width: 680px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .tarjeta-estado-pedido {
+            background-color: var(--blanco-puro);
+            color: var(--negro-estudio);
+            border-radius: 18px;
+            padding: 1.6rem;
+            box-shadow: var(--sombra-oscura);
+        }
+
+        .cabecera-tarjeta-rastreo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--superficie-suave);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .codigo-pill {
+            background-color: var(--negro-estudio);
+            color: var(--blanco-puro);
+            font-size: 0.9rem;
+            padding: 4px 12px;
+            border-radius: 50px;
+        }
+
+        .estado-pill {
+            background-color: var(--verde-suave);
+            color: var(--verde-logo);
+            font-weight: 700;
+            font-size: 0.86rem;
+            padding: 4px 12px;
+            border-radius: 50px;
+        }
+
+        .barra-progreso-fases {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.45rem;
+            margin: 1rem 0;
+        }
+
+        .paso-fase {
+            text-align: center;
+            padding: 0.65rem 0.35rem;
+            border-radius: 10px;
+            background-color: var(--fondo-claro);
+            border: 1px solid var(--gris-borde);
+            color: #64748B;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .paso-fase.completado {
+            background-color: var(--verde-suave);
+            border-color: var(--verde-logo);
+            color: var(--negro-estudio);
+        }
+
+        .paso-fase.actual {
+            background-color: var(--verde-logo);
+            border-color: var(--verde-logo);
+            color: var(--blanco-puro);
+        }
+
+        .detalles-rastreo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.65rem;
+            font-size: 0.9rem;
+            color: var(--gris-texto);
+            background-color: var(--fondo-claro);
+            padding: 0.9rem;
+            border-radius: 10px;
+        }
+
+        .detalles-rastreo-grid strong {
+            color: var(--negro-estudio);
+        }
+
+        .mensaje-rastreo-info {
+            text-align: center;
+            padding: 1.3rem;
+            background-color: var(--negro-tarjeta);
+            border: 1px solid var(--borde-oscuro-suave);
+            border-radius: 14px;
+            color: #E2E8F0;
+            font-size: 0.95rem;
+        }
+
+        /* --- ADMIN TALLER --- */
+        .seccion-admin {
+            flex: 1;
+            background-color: var(--negro-estudio);
+            color: var(--fondo-claro);
+            padding: 3rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .barra-herramientas-admin {
+            max-width: 1000px;
+            width: 100%;
+            background-color: var(--negro-tarjeta);
+            border: 1px solid var(--borde-oscuro-suave);
+            border-radius: 18px;
+            padding: 1.3rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            box-shadow: var(--sombra-oscura);
+        }
+
+        .fila-superior-admin {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .acciones-barra-admin {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .contadores-admin {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .stat-pill-admin {
+            background-color: rgba(56, 178, 163, 0.12);
+            border: 1px solid rgba(56, 178, 163, 0.28);
+            color: var(--blanco-puro);
+            padding: 5px 11px;
+            border-radius: 9px;
+            font-size: 0.84rem;
+        }
+
+        .stat-pill-admin strong {
+            color: var(--verde-menta);
+        }
+
+        .controles-filtro-admin {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .controles-filtro-admin input,
+        .controles-filtro-admin select {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid #32464F;
+            background-color: var(--negro-estudio);
+            color: var(--blanco-puro);
+            font-size: 0.9rem;
+        }
+
+        .controles-filtro-admin input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .btn-refrescar-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: var(--verde-logo);
+            color: var(--blanco-puro);
+            border: none;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave);
+        }
+
+        .btn-refrescar-admin:hover {
+            background-color: var(--verde-logo-hover);
+        }
+
+        .btn-reset-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(185, 28, 28, 0.18);
+            color: #FCA5A5;
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            padding: 9px 13px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave);
+        }
+
+        .btn-reset-admin:hover {
+            background-color: rgba(185, 28, 28, 0.3);
+        }
+
+        .btn-salir-taller-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: var(--negro-estudio);
+            color: #CBD5E1;
+            border: 1px solid #32464F;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave), color var(--transicion-suave);
+        }
+
+        .btn-salir-taller-admin:hover {
+            color: var(--blanco-puro);
+            border-color: rgba(56, 178, 163, 0.45);
+        }
+
+        .panel-colores-admin {
+            max-width: 1000px;
+            width: 100%;
+            background-color: var(--negro-tarjeta);
+            border: 1px solid var(--borde-oscuro-suave);
+            border-radius: 18px;
+            padding: 1.2rem 1.3rem;
+            margin-bottom: 1.5rem;
+            display: none;
+            box-shadow: var(--sombra-oscura);
+        }
+
+        .panel-colores-admin.visible {
+            display: block;
+        }
+
+        .panel-colores-admin h3 {
+            font-size: 1.05rem;
+            color: var(--blanco-puro);
+            margin-bottom: 0.8rem;
+        }
+
+        .grid-colores-admin {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.7rem;
+        }
+
+        .item-color-admin {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--negro-estudio);
+            border: 1px solid #2A3B42;
+            border-radius: 10px;
+            padding: 0.55rem 0.75rem;
+        }
+
+        .item-color-admin span {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--blanco-puro);
+        }
+
+        .item-color-admin select {
+            background-color: var(--negro-tarjeta);
+            color: var(--blanco-puro);
+            border: 1px solid #32464F;
+            border-radius: 7px;
+            padding: 4px 6px;
+            font-size: 0.82rem;
+        }
+
+        .grid-pedidos-admin {
+            max-width: 1000px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .tarjeta-admin-pedido {
+            background-color: var(--blanco-puro);
+            color: var(--negro-estudio);
+            border-radius: 16px;
+            padding: 1.3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            box-shadow: var(--sombra-oscura);
+        }
+
+        .admin-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--superficie-suave);
+            padding-bottom: 0.6rem;
+        }
+
+        .admin-card-fecha {
+            font-size: 0.8rem;
+            color: var(--gris-texto);
+        }
+
+        .admin-card-info {
+            font-size: 0.9rem;
+            color: var(--gris-texto);
+        }
+
+        .admin-card-info strong {
+            color: var(--negro-estudio);
+        }
+
+        .admin-notas-box label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gris-texto);
+            margin-bottom: 0.25rem;
+        }
+
+        .admin-notas-input {
+            width: 100%;
+            padding: 7px 9px;
+            border-radius: 8px;
+            border: 1px solid var(--gris-borde);
+            font-size: 0.86rem;
+        }
+
+        .admin-control-estado {
+            margin-top: auto;
+        }
+
+        .admin-control-estado label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--verde-logo);
+            margin-bottom: 0.3rem;
+        }
+
+        .fila-select-estado select {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--gris-borde);
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .btn-avisar-ws-cliente {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-top: 0.5rem;
+            background-color: var(--verde-suave);
+            color: var(--verde-logo);
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background-color var(--transicion-suave);
+        }
+
+        .btn-avisar-ws-cliente:hover {
+            background-color: #D2ECE7;
+        }
+
+        .feedback-guardado-admin {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--verde-logo);
+            margin-top: 4px;
+            display: none;
+        }
+
+        /* --- MODALES Y TICKET --- */
+        .modal-fondo {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(12, 18, 21, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            z-index: 2500;
+        }
+
+        .modal-fondo.abierto {
+            display: flex;
+        }
+
+        .modal-caja {
+            background-color: var(--blanco-puro);
+            color: var(--negro-estudio);
+            border-radius: 22px;
+            max-width: 540px;
+            width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 1.8rem;
+            box-shadow: var(--sombra-elevada);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.7rem;
+            border-bottom: 1px solid var(--superficie-suave);
+            padding-bottom: 0.7rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.35rem;
+        }
+
+        .modal-subtexto {
+            font-size: 0.92rem;
+            color: var(--gris-texto);
+            margin-bottom: 1rem;
+        }
+
+        .btn-cerrar-modal {
+            background: none;
+            border: none;
+            font-size: 1.6rem;
+            color: #64748B;
+            cursor: pointer;
+            transition: color var(--transicion-suave);
+        }
+
+        .btn-cerrar-modal:hover {
+            color: var(--negro-estudio);
+        }
+
+        .paleta-colores {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 0.55rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .opcion-color {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 10px;
+            border: 1px solid var(--gris-borde);
+            border-radius: 10px;
+            background-color: var(--fondo-claro);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color var(--transicion-suave), background-color var(--transicion-suave), transform var(--transicion-suave), opacity var(--transicion-suave);
+        }
+
+        .opcion-color:hover:not(:disabled) {
+            border-color: rgba(22, 121, 111, 0.4);
+        }
+
+        .opcion-color.seleccionado {
+            border-color: var(--verde-logo);
+            background-color: var(--verde-suave);
+            box-shadow: 0 0 0 2px rgba(22, 121, 111, 0.14);
+        }
+
+        .opcion-color.estado-agotado {
+            opacity: 0.52;
+            border-color: #FECACA;
+            background-color: #FEF2F2;
+            cursor: not-allowed;
+        }
+
+        .opcion-color.estado-por_confirmar {
+            border-color: #FDE68A;
+        }
+
+        .opcion-color-texto {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .opcion-color-estado {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--verde-logo);
+        }
+
+        .opcion-color.estado-agotado .opcion-color-estado {
+            color: #B91C1C;
+        }
+
+        .opcion-color.estado-por_confirmar .opcion-color-estado {
+            color: #B45309;
+        }
+
+        .muestra-circulo {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 1px solid rgba(17, 24, 28, 0.25);
+            flex-shrink: 0;
+        }
+
+        .ticket-comprobante {
+            background-color: var(--fondo-claro);
+            border: 1.5px dashed rgba(22, 121, 111, 0.55);
+            border-radius: 14px;
+            padding: 1.15rem;
+            margin-top: 0.9rem;
+            text-align: left;
+        }
+
+        .ticket-cabecera {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            border-bottom: 1px dashed var(--gris-borde);
+            padding-bottom: 0.7rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .ticket-codigo-grande {
+            font-size: 1.25rem;
+            color: var(--verde-logo);
+        }
+
+        .ticket-botones-cabecera {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-copiar-codigo {
+            background-color: var(--negro-estudio);
+            color: var(--blanco-puro);
+            border: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave), transform var(--transicion-suave);
+        }
+
+        .btn-copiar-codigo:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-copiar-codigo.btn-copiar-mensaje {
+            background-color: var(--verde-logo);
+        }
+
+        .btn-copiar-codigo.btn-copiar-mensaje:hover {
+            background-color: var(--verde-logo-hover);
+        }
+
+        .btn-copiar-codigo.copiado {
+            background-color: #15803D;
+        }
+
+        .ticket-mensaje-auto {
+            background-color: var(--blanco-puro);
+            border: 1px solid var(--gris-borde);
+            border-radius: 10px;
+            padding: 0.75rem 0.9rem;
+            font-size: 0.9rem;
+            color: var(--negro-estudio);
+            line-height: 1.55;
+            margin-bottom: 0.8rem;
+        }
+
+        .ticket-lista {
+            list-style: none;
+            font-size: 0.9rem;
+            color: var(--gris-texto);
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .ticket-lista strong {
+            color: var(--negro-estudio);
+        }
+
+        .btn-ir-rastreo-ticket {
+            background-color: var(--verde-suave);
+            color: var(--verde-logo);
+            border: 1px solid rgba(22, 121, 111, 0.3);
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave);
+        }
+
+        .btn-ir-rastreo-ticket:hover {
+            background-color: #D2ECE7;
+        }
+
+        /* --- CHAT INTERNO --- */
+        .burbuja-chat-btn {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: var(--verde-logo);
+            color: var(--blanco-puro);
+            border: 2px solid var(--blanco-puro);
+            box-shadow: 0 10px 22px rgba(17, 24, 28, 0.22);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 2000;
+            transition: transform var(--transicion-suave), background-color var(--transicion-suave);
+        }
+
+        .burbuja-chat-btn:hover {
+            transform: translateY(-2px);
+            background-color: var(--verde-logo-hover);
+        }
+
+        .ventana-chat {
+            position: fixed;
+            bottom: 88px;
+            right: 22px;
+            width: 350px;
+            max-width: calc(100vw - 44px);
+            background-color: var(--blanco-puro);
+            border: 1px solid var(--gris-borde);
+            border-radius: 18px;
+            box-shadow: var(--sombra-elevada);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .ventana-chat.abierta {
+            display: flex;
+        }
+
+        .chat-header {
+            background-color: var(--negro-estudio);
+            color: var(--blanco-puro);
+            padding: 0.8rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-header-info img {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background-color: var(--blanco-puro);
+            padding: 2px;
+            object-fit: contain;
+        }
+
+        .chat-header-info h4 {
+            font-size: 0.92rem;
+        }
+
+        .chat-header-info span {
+            font-size: 0.78rem;
+            color: var(--verde-menta);
+            display: block;
+        }
+
+        .chat-controles-header {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-modo-admin {
+            background: rgba(56, 178, 163, 0.18);
+            border: 1px solid rgba(56, 178, 163, 0.45);
+            color: var(--blanco-puro);
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .btn-cerrar-chat {
+            background: none;
+            border: none;
+            color: #CBD5E1;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+
+        .chat-identificacion {
+            background-color: var(--superficie-suave);
+            padding: 0.5rem 0.8rem;
+            display: flex;
+            gap: 6px;
+        }
+
+        .chat-identificacion input,
+        .chat-identificacion select {
+            border: 1px solid var(--gris-borde);
+            border-radius: 7px;
+            padding: 5px 8px;
+            font-size: 0.84rem;
+            background-color: var(--blanco-puro);
+        }
+
+        .chat-identificacion input {
+            flex: 1;
+        }
+
+        .chat-cuerpo {
+            padding: 0.9rem;
+            background-color: var(--fondo-claro);
+            height: 260px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .burbuja-msg {
+            padding: 0.65rem 0.85rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            max-width: 85%;
+        }
+
+        .msg-meta {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .msg-studio {
+            background-color: var(--blanco-puro);
+            border: 1px solid var(--gris-borde);
+            align-self: flex-start;
+        }
+
+        .msg-studio .msg-meta {
+            color: var(--verde-logo);
+        }
+
+        .msg-usuario {
+            background-color: var(--negro-estudio);
+            color: var(--blanco-puro);
+            align-self: flex-end;
+        }
+
+        .msg-usuario .msg-meta {
+            color: var(--verde-menta);
+        }
+
+        .chips-rapidos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 0.5rem 0.75rem;
+            background-color: var(--superficie-suave);
+        }
+
+        .chip-rapido {
+            background-color: var(--blanco-puro);
+            border: 1px solid var(--gris-borde);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background-color var(--transicion-suave), border-color var(--transicion-suave);
+        }
+
+        .chip-rapido:hover {
+            background-color: var(--verde-suave);
+            border-color: rgba(22, 121, 111, 0.35);
+        }
+
+        .chat-footer {
+            padding: 0.65rem;
+            background-color: var(--blanco-puro);
+            border-top: 1px solid var(--gris-borde);
+            display: flex;
+            gap: 6px;
+        }
+
+        .chat-footer input {
+            flex: 1;
+            border: 1px solid var(--gris-borde);
+            border-radius: 9px;
+            padding: 8px 10px;
+            font-size: 0.9rem;
+        }
+
+        .btn-enviar-msg {
+            background-color: var(--verde-logo);
+            color: var(--blanco-puro);
+            border: none;
+            border-radius: 9px;
+            padding: 8px 13px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        footer {
+            background-color: #0B1013;
+            color: #94A3B8;
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.88rem;
+        }
+
+        footer strong {
+            color: var(--verde-menta);
+        }
+
+        @media (max-width: 860px) {
+            .contenedor-calculadora {
+                grid-template-columns: 1fr;
+            }
+            .panel-calc-resultado {
+                position: static;
+            }
+            .grid-pilares-nosotros {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .navbar {
+                padding: 0.75rem 1rem;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .nav-top-row {
+                width: 100%;
+            }
+            .btn-menu-movil {
+                display: inline-flex;
+            }
+            .nav-enlaces {
+                display: none;
+                flex-direction: column;
+                padding-top: 0.6rem;
+                margin-top: 0.5rem;
+                border-top: 1px solid var(--gris-borde);
+            }
+            .nav-enlaces.abierto {
+                display: flex;
+            }
+            .nav-btn {
+                width: 100%;
+                text-align: left;
+            }
+            h1 {
+                font-size: 2.25rem;
+            }
+            .contenido-fachada, .formulario-box, .panel-calc-controles, .panel-calc-resultado, .tarjeta-nosotros-principal {
+                padding: 1.5rem 1.2rem;
+            }
+            .fila-doble, .grupo-botones-envio, .grid-tamanos, .detalles-rastreo-grid {
+                grid-template-columns: 1fr;
+            }
+            .fila-busqueda-rastreo {
+                flex-direction: column;
+            }
+            .barra-progreso-fases {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-top-row">
+            <button type="button" class="nav-marca" onclick="cambiarVista('vista-inicio')">
+                <img src="logo.jpeg" alt="OL">
+                <span>OL 3D STUDIO</span>
+            </button>
+
+            <button type="button" class="btn-menu-movil" id="btn-menu-movil" onclick="toggleMenuMovil()" aria-expanded="false">
+                <span id="icono-menu-movil">☰</span> Menú
+            </button>
+        </div>
+
+        <div class="nav-enlaces" id="nav-enlaces">
+            <button type="button" class="nav-btn activo" data-vista="vista-inicio" onclick="cambiarVista('vista-inicio')">Inicio</button>
+            <button type="button" class="nav-btn" data-vista="vista-nosotros" onclick="cambiarVista('vista-nosotros')">Nosotros</button>
+            <button type="button" class="nav-btn" data-vista="vista-servicios" onclick="cambiarVista('vista-servicios')">Servicios</button>
+            <button type="button" class="nav-btn" data-vista="vista-calculadora" onclick="cambiarVista('vista-calculadora')">Calculadora</button>
+            <button type="button" class="nav-btn" data-vista="vista-rastreo" onclick="cambiarVista('vista-rastreo')">Rastrear</button>
+            <button type="button" class="nav-btn nav-btn-admin" id="nav-btn-admin" data-vista="vista-admin" onclick="abrirTallerDirecto()">⚙️ Taller</button>
+        </div>
+    </nav>
+
+    <!-- INICIO -->
+    <main class="vista activa" id="vista-inicio">
+        <div class="fachada">
+            <div class="contenido-fachada">
+                <img src="logo.jpeg" alt="Logo OL 3D STUDIO" class="logo-fachada">
+                <div><span class="etiqueta-top">Impresión 3D a medida</span></div>
+                <h1>OL 3D STUDIO</h1>
+                <p class="mensaje-minimalista">
+                    Fabricamos piezas personalizadas, llaveros, articulados, soportes y maquetas en impresión 3D.
+                </p>
+                <div class="grupo-botones-inicio">
+                    <button type="button" class="boton-entrar" onclick="cambiarVista('vista-servicios')">
+                        Ver servicios →
+                    </button>
+                    <button type="button" class="boton-secundario-inicio" onclick="cambiarVista('vista-nosotros')">
+                        Conoce el estudio
+                    </button>
+                </div>
+                <div class="puntos-clave-inicio">
+                    <span>· PLA y PETG</span>
+                    <span>· Piezas a medida y catálogo</span>
+                    <span>· Seguimiento con código</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- NOSOTROS -->
+    <section class="vista" id="vista-nosotros">
+        <div class="seccion-nosotros">
+            <div class="contenedor-nosotros">
+                <div class="tarjeta-nosotros-principal">
+                    <span class="etiqueta-top">Sobre OL 3D STUDIO</span>
+                    <h2>Diseño y fabricación 3D cercana y funcional</h2>
+                    <p>
+                        En <strong>OL 3D STUDIO</strong> transformamos ideas, bocetos y archivos en piezas físicas útiles, creativas y bien cuidadas. Trabajamos tanto con modelos de catálogo como con encargos hechos a medida.
+                    </p>
+                    <p>
+                        Nos enfocamos en que el proceso sea claro desde el primer mensaje: te orientamos con el tamaño, material y color que mejor se adaptan a lo que necesitas, y cada pedido recibe un código para seguir su avance.
+                    </p>
+                </div>
+
+                <div class="grid-pilares-nosotros">
+                    <article class="pilar-nosotros">
+                        <h3>A medida</h3>
+                        <p>Desde llaveros y detalles personales hasta piezas funcionales o modelos a escala.</p>
+                    </article>
+                    <article class="pilar-nosotros">
+                        <h3>Materiales claros</h3>
+                        <p>PLA para acabados detallados y colores variados; PETG cuando buscas mayor resistencia.</p>
+                    </article>
+                    <article class="pilar-nosotros">
+                        <h3>Trato directo</h3>
+                        <p>Coordinamos contigo por WhatsApp o correo sin vueltas ni procesos complicados.</p>
+                    </article>
+                </div>
+
+                <div class="barra-accion-nosotros">
+                    <div>
+                        <h3>¿Tienes una idea en mente?</h3>
+                        <p>Revísala en la calculadora o envíala directo a cotización.</p>
+                    </div>
+                    <div class="grupo-botones-inicio">
+                        <button type="button" class="boton-entrar" onclick="cambiarVista('vista-cotizar')">Cotizar idea →</button>
+                        <button type="button" class="boton-secundario-inicio" onclick="cambiarVista('vista-catalogo')">Ver catálogo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICIOS -->
+    <section class="vista" id="vista-servicios">
+        <div class="contenido-pagina">
+            <div class="encabezado-seccion">
+                <span>Servicios</span>
+                <h2>¿Qué necesitas hoy?</h2>
+            </div>
+
+            <div class="grid-opciones">
+                <article class="tarjeta-opcion">
+                    <div>
+                        <h3>Cotizar idea</h3>
+                        <p>Envía tu idea, medidas o archivo y te cotizamos por WhatsApp o Gmail.</p>
+                    </div>
+                    <button type="button" class="boton-opcion" onclick="cambiarVista('vista-cotizar')">Cotizar →</button>
+                </article>
+
+                <article class="tarjeta-opcion">
+                    <div>
+                        <h3>Catálogo</h3>
+                        <p>Elige entre llaveros, articulados y fidgets, soportes funcionales o maquetas.</p>
+                    </div>
+                    <button type="button" class="boton-opcion" onclick="cambiarVista('vista-catalogo')">Ver modelos →</button>
+                </article>
+
+                <article class="tarjeta-opcion">
+                    <div>
+                        <h3>Calculadora</h3>
+                        <p>Calcula un rango estimado según tamaño, material, acabado y cantidad.</p>
+                    </div>
+                    <button type="button" class="boton-opcion" onclick="cambiarVista('vista-calculadora')">Calcular →</button>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- COTIZAR IDEA -->
+    <section class="vista" id="vista-cotizar">
+        <div class="seccion-contacto">
+            <div class="contenedor-contacto">
+                <button type="button" class="boton-volver" onclick="cambiarVista('vista-servicios')">← Volver a Servicios</button>
+
+                <div class="cabecera-cotizar">
+                    <span class="etiqueta-top">Personalizados</span>
+                    <h2>Cotizar idea</h2>
+                    <p>Completa solo lo básico de tu pieza y envíalo por WhatsApp o Gmail.</p>
+                </div>
+
+                <div class="formulario-box">
+                    <form id="form-pedido">
+                        <div class="fila-doble">
+                            <div class="grupo-campo">
+                                <label for="nombre">Nombre *</label>
+                                <input type="text" id="nombre" placeholder="Tu nombre" required>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="whatsapp">WhatsApp *</label>
+                                <input type="tel" id="whatsapp" placeholder="0424-0000000" required>
+                            </div>
+                        </div>
+
+                        <div class="fila-doble">
+                            <div class="grupo-campo">
+                                <label for="correo-cliente">Correo *</label>
+                                <input type="email" id="correo-cliente" placeholder="tu@correo.com" required>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="tipo-solicitud">¿Qué necesitas? *</label>
+                                <select id="tipo-solicitud" required>
+                                    <option value="" disabled selected>Selecciona una opción...</option>
+                                    <option value="Imprimir archivo listo (STL / OBJ)">Imprimir archivo listo (.STL / .OBJ)</option>
+                                    <option value="Diseñar desde cero con referencia">Diseñar desde cero con referencia</option>
+                                    <option value="Adaptar o reparar una pieza">Adaptar o reparar una pieza</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="fila-doble">
+                            <div class="grupo-campo">
+                                <label for="medidas">Medidas o escala *</label>
+                                <input type="text" id="medidas" placeholder="Ej. 12 cm alto o escala 1:50" required>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="color">Color y cantidad *</label>
+                                <input type="text" id="color" placeholder="Ej. Negro mate, 2 unidades" required>
+                            </div>
+                        </div>
+
+                        <div class="fila-doble">
+                            <div class="grupo-campo">
+                                <label for="acabado">Uso / Acabado *</label>
+                                <select id="acabado" required>
+                                    <option value="Decorativo" selected>Decorativo</option>
+                                    <option value="Funcional / Resistente">Funcional / Resistente</option>
+                                    <option value="Por asesorar">Por asesorar</option>
+                                </select>
+                            </div>
+                            <div class="grupo-campo">
+                                <label for="metodo-entrega">Entrega *</label>
+                                <select id="metodo-entrega" required>
+                                    <option value="Retiro personal (punto acordado)" selected>Retiro personal (punto acordado)</option>
+                                    <option value="Delivery local">Delivery local</option>
+                                    <option value="Envío nacional (Zoom / MRW)">Envío nacional (Zoom / MRW)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grupo-campo">
+                            <label for="descripcion">Detalles de la pieza *</label>
+                            <textarea id="descripcion" placeholder="Describe brevemente qué es y cómo se usará..." required></textarea>
+                        </div>
+
+                        <div class="grupo-campo">
+                            <label>Referencia o archivo (opcional)</label>
+                            <div class="caja-adjuntar">
+                                <div class="fila-adjuntar-top">
+                                    <label for="cotizar-archivos-ejemplo" class="btn-subir-foto" style="margin-bottom: 0;">
+                                        📎 Adjuntar archivo / imagen
+                                    </label>
+                                    <span class="texto-formatos">JPG, PNG, STL, OBJ, PDF</span>
+                                    <input type="file" id="cotizar-archivos-ejemplo" accept="image/*,.pdf,.stl,.obj,.3mf,.dwg,.skp" multiple style="display: none;" onchange="manejarArchivosAdjuntos('cotizar-archivos-ejemplo', 'cotizar-previews', 'cotizar-nota-adjunto')">
+                                </div>
+                                <div class="lista-previews" id="cotizar-previews"></div>
+                                <input type="text" id="referencias" placeholder="O pega un enlace de referencia (opcional)">
+                                <div class="nota-adjunto-canal" id="cotizar-nota-adjunto"></div>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="cantidad" value="1">
+                        <input type="hidden" id="fecha" value="A coordinar">
+
+                        <div class="grupo-botones-envio">
+                            <button type="button" class="boton-enviar boton-whatsapp" id="btn-cotizar-ws" onclick="enviarCotizacion('whatsapp', this)">
+                                Enviar por WhatsApp
+                            </button>
+                            <button type="button" class="boton-enviar boton-gmail" id="btn-cotizar-gmail" onclick="enviarCotizacion('gmail', this)">
+                                Enviar por Gmail
+                            </button>
+                        </div>
+
+                        <div class="mensaje-exito" id="mensaje-exito"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CALCULADORA -->
+    <section class="vista" id="vista-calculadora">
+        <div class="seccion-calculadora">
+            <div class="contenedor-calculadora">
+                <div class="panel-calc-controles">
+                    <span class="etiqueta-top">Estimado rápido</span>
+                    <h2>Calculadora 3D</h2>
+                    <p>Ajusta tamaño, material, color, archivo y cantidad para ver un rango orientativo.</p>
+
+                    <div class="grupo-campo">
+                        <label>Tamaño aproximado</label>
+                        <div class="grid-tamanos" id="calc-grid-tamanos">
+                            <button type="button" class="btn-tamano-calc activo" data-tamano="mini" onclick="seleccionarTamanoCalc(this)">
+                                <strong>Mini (hasta 6 cm)</strong>
+                                <span>Llaveros, pines, fichas</span>
+                            </button>
+                            <button type="button" class="btn-tamano-calc" data-tamano="pequeno" onclick="seleccionarTamanoCalc(this)">
+                                <strong>Pequeño (6 a 10 cm)</strong>
+                                <span>Figuras, bases chicas</span>
+                            </button>
+                            <button type="button" class="btn-tamano-calc" data-tamano="mediano" onclick="seleccionarTamanoCalc(this)">
+                                <strong>Mediano (10 a 16 cm)</strong>
+                                <span>Articulados, organizadores</span>
+                            </button>
+                            <button type="button" class="btn-tamano-calc" data-tamano="grande" onclick="seleccionarTamanoCalc(this)">
+                                <strong>Grande (16 a 24 cm)</strong>
+                                <span>Maquetas, soportes amplios</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="fila-doble">
+                        <div class="grupo-campo">
+                            <label for="calc-material">Material</label>
+                            <select id="calc-material" onchange="actualizarCalculadora()">
+                                <option value="pla">PLA (Estándar / Estético)</option>
+                                <option value="petg">PETG (Mayor resistencia)</option>
+                            </select>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="calc-archivo">Archivo 3D</label>
+                            <select id="calc-archivo" onchange="actualizarCalculadora()">
+                                <option value="tengo">Ya tengo archivo</option>
+                                <option value="diseno">Necesito diseño 3D</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="fila-doble">
+                        <div class="grupo-campo">
+                            <label for="calc-color">Color de referencia</label>
+                            <select id="calc-color" onchange="actualizarCalculadora()"></select>
+                            <span class="estado-color-calc-texto" id="calc-estado-color"></span>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="calc-acabado">Acabado</label>
+                            <select id="calc-acabado" onchange="actualizarCalculadora()">
+                                <option value="uncolor">Un color estándar</option>
+                                <option value="multicolor">Varios colores / detalle</option>
+                                <option value="funcional">Reforzado funcional</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grupo-campo" style="margin-bottom: 0;">
+                        <label for="calc-cantidad-num">Cantidad</label>
+                        <div class="fila-cantidad-calc">
+                            <input type="range" id="calc-cantidad-range" min="1" max="50" value="1" oninput="sincronizarCantidadCalc('range')">
+                            <input type="number" id="calc-cantidad-num" min="1" max="500" value="1" oninput="sincronizarCantidadCalc('num')">
+                        </div>
+                        <span class="badge-descuento" id="calc-badge-descuento">10 % dto. desde 10 uds. · 20 % desde 25 uds.</span>
+                    </div>
+                </div>
+
+                <div class="panel-calc-resultado">
+                    <span class="etiqueta-resultado">Estimado Referencial</span>
+                    <div class="precio-rango" id="calc-rango-precio">$2.50 – $4.00</div>
+                    <div class="precio-unitario-info" id="calc-unitario-info">Aprox. $2.50 – $4.00 por unidad</div>
+
+                    <ul class="desglose-calc">
+                        <li><span>Tamaño:</span><strong id="res-tamano">Mini (hasta 6 cm)</strong></li>
+                        <li><span>Material:</span><strong id="res-material">PLA</strong></li>
+                        <li><span>Color:</span><strong id="res-color">Negro Mate</strong></li>
+                        <li><span>Archivo:</span><strong id="res-archivo">Ya tengo archivo</strong></li>
+                        <li><span>Acabado:</span><strong id="res-acabado">Un color estándar</strong></li>
+                        <li><span>Cantidad:</span><strong id="res-cantidad">1 unidad</strong></li>
+                        <li><span>Tiempo aprox.:</span><strong id="res-tiempo">0.8 – 1.5 h</strong></li>
+                    </ul>
+
+                    <p class="nota-calc">Referencia orientativa. El precio final se confirma al revisar tu pieza o archivo.</p>
+
+                    <div class="grupo-acciones-calc">
+                        <button type="button" class="btn-usar-calculo" onclick="transferirCalculoACotizacion()">
+                            Pasar a cotización →
+                        </button>
+                        <button type="button" class="btn-calc-whatsapp" onclick="enviarCalculoDirectoWhatsApp()">
+                            Consultar por WhatsApp
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATÁLOGO -->
+    <section class="vista" id="vista-catalogo">
+        <div class="seccion-catalogo">
+            <div class="cabecera-catalogo">
+                <button type="button" class="boton-volver-claro" onclick="cambiarVista('vista-servicios')">← Volver a Servicios</button>
+                <h2>Catálogo</h2>
+                <p>Selecciona una categoría para configurar color, cantidad y entrega.</p>
+            </div>
+
+            <div class="filtros-catalogo">
+                <button type="button" class="btn-filtro activo" onclick="filtrarCatalogo('todos', this)">Todos</button>
+                <button type="button" class="btn-filtro" onclick="filtrarCatalogo('llaveros', this)">Llaveros</button>
+                <button type="button" class="btn-filtro" onclick="filtrarCatalogo('juguetes', this)">Articulados & Fidgets</button>
+                <button type="button" class="btn-filtro" onclick="filtrarCatalogo('funcionales', this)">Funcionales</button>
+                <button type="button" class="btn-filtro" onclick="filtrarCatalogo('maquetas', this)">Maquetas</button>
+            </div>
+
+            <div class="grid-catalogo" id="grid-catalogo">
+                <article class="tarjeta-producto" data-categoria="llaveros">
+                    <div class="imagen-producto">
+                        <span class="badge-categoria">Llaveros · Relieve</span>
+                        <img src="LLAVERO.jpg" alt="Llaveros OL 3D STUDIO">
+                    </div>
+                    <div class="info-producto">
+                        <h3>Llaveros</h3>
+                        <p>Nombres, iniciales, logos o siluetas en relieve a uno o varios colores.</p>
+                        <div class="detalles-producto">
+                            <span>Material: <strong>PLA</strong></span>
+                            <span>Acabado: <strong>Estético</strong></span>
+                        </div>
+                        <button type="button" class="btn-pedir-catalogo" onclick="abrirModalCategoria('llaveros')">Pedir →</button>
+                    </div>
+                </article>
+
+                <article class="tarjeta-producto" data-categoria="juguetes">
+                    <div class="imagen-producto">
+                        <span class="badge-categoria">Articulados · Táctil</span>
+                        <img src="JUGUETE.jpg" alt="Juguetes y fidgets OL 3D STUDIO">
+                    </div>
+                    <div class="info-producto">
+                        <h3>Articulados & Fidgets</h3>
+                        <p>Criaturas articuladas, cubos infinitos y piezas táctiles de movimiento.</p>
+                        <div class="detalles-producto">
+                            <span>Material: <strong>PLA</strong></span>
+                            <span>Acabado: <strong>Articulado</strong></span>
+                        </div>
+                        <button type="button" class="btn-pedir-catalogo" onclick="abrirModalCategoria('juguetes')">Pedir →</button>
+                    </div>
+                </article>
+
+                <article class="tarjeta-producto" data-categoria="funcionales">
+                    <div class="imagen-producto">
+                        <span class="badge-categoria">Funcionales · Uso diario</span>
+                        <img src="SOPORTE.jpg" alt="Soportes y piezas funcionales">
+                    </div>
+                    <div class="info-producto">
+                        <h3>Funcionales</h3>
+                        <p>Soportes para audífonos, bases, organizadores y repuestos prácticos.</p>
+                        <div class="detalles-producto">
+                            <span>Material: <strong>PLA / PETG</strong></span>
+                            <span>Acabado: <strong>Resistente</strong></span>
+                        </div>
+                        <button type="button" class="btn-pedir-catalogo" onclick="abrirModalCategoria('funcionales')">Pedir →</button>
+                    </div>
+                </article>
+
+                <article class="tarjeta-producto" data-categoria="maquetas">
+                    <div class="imagen-producto">
+                        <span class="badge-categoria">Maquetas · Escala</span>
+                        <img src="ARQUITECTURA.jpg" alt="Maquetas y arquitectura">
+                    </div>
+                    <div class="info-producto">
+                        <h3>Maquetas</h3>
+                        <p>Mobiliario, vegetación, escaleras y volumetrías a escala.</p>
+                        <div class="detalles-producto">
+                            <span>Material: <strong>PLA</strong></span>
+                            <span>Acabado: <strong>Detalle</strong></span>
+                        </div>
+                        <button type="button" class="btn-pedir-catalogo" onclick="abrirModalCategoria('maquetas')">Pedir →</button>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- RASTREO -->
+    <section class="vista" id="vista-rastreo">
+        <div class="seccion-rastreo">
+            <div class="encabezado-seccion" style="margin-bottom: 1.5rem;">
+                <span>Seguimiento</span>
+                <h2>Rastrear pedido</h2>
+            </div>
+
+            <div class="caja-buscador-rastreo">
+                <p>Busca con tu código (ej. <strong>OL-4821</strong>) o teléfono/correo registrado.</p>
+                <form class="fila-busqueda-rastreo" id="form-rastreo">
+                    <input type="text" id="input-rastreo" placeholder="Ej. OL-4821 o 0424-0000000" required>
+                    <button type="submit" class="btn-buscar-rastreo" id="btn-buscar-rastreo">Buscar</button>
+                </form>
+            </div>
+
+            <div class="contenedor-resultados-rastreo" id="resultados-rastreo"></div>
+        </div>
+    </section>
+
+    <!-- GESTIÓN TALLER -->
+    <section class="vista" id="vista-admin">
+        <div class="seccion-admin">
+            <div class="encabezado-seccion" style="margin-bottom: 1.5rem;">
+                <span>Modo Taller</span>
+                <h2>Gestión de pedidos</h2>
+            </div>
+
+            <div class="barra-herramientas-admin">
+                <div class="fila-superior-admin">
+                    <div class="contadores-admin">
+                        <span class="stat-pill-admin">Total: <strong id="stat-total">0</strong></span>
+                        <span class="stat-pill-admin">Revisión: <strong id="stat-revision">0</strong></span>
+                        <span class="stat-pill-admin">Imprimiendo: <strong id="stat-imprimiendo">0</strong></span>
+                        <span class="stat-pill-admin">Listos: <strong id="stat-listos">0</strong></span>
+                        <span class="stat-pill-admin">Con WS: <strong id="stat-ws">0</strong></span>
+                    </div>
+                    <div class="acciones-barra-admin">
+                        <button type="button" class="btn-refrescar-admin" id="btn-refrescar-admin" onclick="cargarPanelAdmin()">↻ Actualizar</button>
+                        <button type="button" class="btn-reset-admin" onclick="resetearDatosPrueba()">🧹 Resetear pruebas</button>
+                        <button type="button" class="btn-salir-taller-admin" onclick="salirModoTaller()">Salir</button>
+                    </div>
+                </div>
+
+                <div class="controles-filtro-admin">
+                    <input type="text" id="admin-busqueda" placeholder="Filtrar por código, cliente o pieza..." oninput="renderizarPedidosAdmin()">
+                    <select id="admin-filtro-tipo" onchange="renderizarPedidosAdmin()">
+                        <option value="todos">Todos los tipos</option>
+                        <option value="catalogo">Catálogo</option>
+                        <option value="arquitectura">Maquetas</option>
+                        <option value="personalizado">Personalizados</option>
+                    </select>
+                    <select id="admin-filtro-estado" onchange="renderizarPedidosAdmin()">
+                        <option value="todos">Todos los estados</option>
+                        <option value="En revisión">1. En revisión</option>
+                        <option value="Imprimiendo">2. Imprimiendo</option>
+                        <option value="Acabado / Detalles">3. Acabado / Detalles</option>
+                        <option value="Listo para entregar">4. Listo para entregar</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="panel-colores-admin" id="panel-colores-admin">
+                <h3>Disponibilidad de colores en taller</h3>
+                <div class="grid-colores-admin" id="grid-colores-admin"></div>
+            </div>
+
+            <div class="grid-pedidos-admin" id="grid-pedidos-admin"></div>
+        </div>
+    </section>
+
+    <!-- MODAL CATÁLOGO -->
+    <div class="modal-fondo" id="modal-catalogo" onclick="cerrarModalSiFondo(event)">
+        <div class="modal-caja">
+            <div class="modal-header">
+                <div>
+                    <span class="etiqueta-top" id="modal-categoria-badge" style="margin-bottom: 0.2rem;">Catálogo</span>
+                    <h3 id="modal-titulo-producto">Configurar pedido</h3>
+                </div>
+                <button type="button" class="btn-cerrar-modal" onclick="cerrarModalCatalogo()">×</button>
+            </div>
+
+            <p class="modal-subtexto" id="modal-descripcion-guia">Selecciona color, cantidad y entrega.</p>
+
+            <form id="form-modal-catalogo">
+                <div class="fila-doble">
+                    <div class="grupo-campo">
+                        <label for="modal-cliente-nombre">Nombre *</label>
+                        <input type="text" id="modal-cliente-nombre" placeholder="Tu nombre" required>
+                    </div>
+                    <div class="grupo-campo">
+                        <label for="modal-cliente-contacto">WhatsApp o correo *</label>
+                        <input type="text" id="modal-cliente-contacto" placeholder="0424-0000000" required>
+                    </div>
+                </div>
+
+                <div id="campos-dinamicos-categoria"></div>
+
+                <div class="grupo-campo">
+                    <label id="label-color-modal">Color *</label>
+                    <div class="paleta-colores" id="paleta-colores"></div>
+                    <input type="text" id="modal-color-otro" placeholder="¿Otro color o combinación? Escríbelo aquí">
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="modal-entrega">Entrega *</label>
+                    <select id="modal-entrega" required>
+                        <option value="Retiro personal (punto acordado)">Retiro personal (punto acordado)</option>
+                        <option value="Delivery local">Delivery local</option>
+                        <option value="Envío nacional (Zoom / MRW)">Envío nacional (Zoom / MRW)</option>
+                    </select>
+                </div>
+
+                <div class="grupo-campo">
+                    <label>Referencia (opcional)</label>
+                    <div class="caja-adjuntar">
+                        <div class="fila-adjuntar-top">
+                            <label for="modal-archivos-ejemplo" class="btn-subir-foto" style="margin-bottom: 0;">
+                                📎 Adjuntar
+                            </label>
+                            <input type="file" id="modal-archivos-ejemplo" accept="image/*,.pdf,.stl,.obj,.3mf,.dwg,.skp" multiple style="display: none;" onchange="manejarArchivosAdjuntos('modal-archivos-ejemplo', 'modal-previews', 'modal-nota-adjunto')">
+                        </div>
+                        <div class="lista-previews" id="modal-previews"></div>
+                        <input type="text" id="modal-link-ejemplo" placeholder="O pega un enlace (opcional)">
+                        <div class="nota-adjunto-canal" id="modal-nota-adjunto"></div>
+                    </div>
+                </div>
+
+                <div class="grupo-botones-envio">
+                    <button type="button" class="boton-enviar boton-whatsapp" id="btn-modal-ws" onclick="enviarPedidoCatalogo('whatsapp', this)">
+                        Enviar por WhatsApp
+                    </button>
+                    <button type="button" class="boton-enviar boton-gmail" id="btn-modal-gmail" onclick="enviarPedidoCatalogo('gmail', this)">
+                        Enviar por Gmail
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TICKET -->
+    <div class="modal-fondo" id="modal-ticket-catalogo" onclick="if(event.target.id==='modal-ticket-catalogo') cerrarModalTicket()">
+        <div class="modal-caja" style="max-width: 490px;">
+            <div class="modal-header">
+                <div>
+                    <span class="etiqueta-top" style="margin-bottom: 0.2rem;">Listo</span>
+                    <h3>Comprobante</h3>
+                </div>
+                <button type="button" class="btn-cerrar-modal" onclick="cerrarModalTicket()">×</button>
+            </div>
+            <p class="modal-subtexto">Guarda el código o copia el mensaje automático para continuar.</p>
+            <div id="contenido-ticket-modal"></div>
+        </div>
+    </div>
+
+    <!-- CHAT -->
+    <button type="button" class="burbuja-chat-btn" onclick="toggleChat()" aria-label="Abrir chat">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+    </button>
+
+    <div class="ventana-chat" id="ventana-chat">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <img src="logo.jpeg" alt="OL">
+                <div>
+                    <h4>OL 3D STUDIO</h4>
+                    <span id="estado-rol-chat">● Dudas y feedback</span>
+                </div>
+            </div>
+            <div class="chat-controles-header">
+                <button type="button" class="btn-modo-admin" id="btn-admin" onclick="alternarModoAdmin()">🔒 Taller</button>
+                <button type="button" class="btn-cerrar-chat" onclick="toggleChat()">×</button>
+            </div>
+        </div>
+
+        <div class="chat-identificacion" id="barra-cliente">
+            <input type="text" id="chat-nombre-usuario" placeholder="Tu nombre">
+            <select id="chat-categoria">
+                <option value="Consulta">Duda</option>
+                <option value="Feedback">Feedback</option>
+            </select>
+        </div>
+
+        <div class="chat-cuerpo" id="chat-cuerpo"></div>
+
+        <div class="chips-rapidos" id="chips-rapidos">
+            <button type="button" class="chip-rapido" onclick="enviarMensajeRapido('¿Qué materiales y colores manejan?')">Materiales</button>
+            <button type="button" class="chip-rapido" onclick="enviarMensajeRapido('¿Cuánto tarda un pedido?')">Tiempos</button>
+            <button type="button" class="chip-rapido" onclick="enviarMensajeRapido('¡Buen trabajo con el estudio!')">Feedback</button>
+        </div>
+
+        <form class="chat-footer" id="form-chat-interno">
+            <input type="text" id="input-chat" placeholder="Escribe un mensaje..." autocomplete="off" required>
+            <button type="submit" class="btn-enviar-msg">Enviar</button>
+        </form>
+    </div>
+
+    <footer>
+        <p>© 2026 <strong>OL 3D STUDIO</strong></p>
+    </footer>
+
+    <script>
+        const URL_GOOGLE_SHEETS = 'https://script.google.com/macros/s/AKfycbxyPyCGiZJh7tnneMrB6VaBZkpeCf20DEcGsLIRHKjTVk_PxuL8rS2soR-cEb6-5w/exec';
+        const CLAVE_NOTAS_TALLER = 'ol3d_notas_taller';
+        const CLAVE_COLORES_TALLER = 'ol3d_colores_estado';
+        const CLAVE_STORAGE = 'ol3d_chat_mensajes';
+        const CLAVE_PEDIDOS_LOCALES = 'ol3d_pedidos_locales';
+
+        const COLORES_TALLER_BASE = [
+            { nombre: 'Negro Mate', hex: '#11181C', material: 'PLA / PETG', estadoInicial: 'por_confirmar' },
+            { nombre: 'Blanco', hex: '#FFFFFF', material: 'PLA / PETG', estadoInicial: 'por_confirmar' },
+            { nombre: 'Verde Estudio', hex: '#16796F', material: 'PLA base', estadoInicial: 'por_confirmar' },
+            { nombre: 'Verde Menta', hex: '#38B2A3', material: 'PLA / Acento', estadoInicial: 'por_confirmar' },
+            { nombre: 'Rosa Pastel', hex: '#F472B6', material: 'PLA', estadoInicial: 'por_confirmar' },
+            { nombre: 'Azul', hex: '#2563EB', material: 'PLA / PETG', estadoInicial: 'por_confirmar' }
+        ];
+
+        const ETIQUETAS_ESTADO_COLOR = {
+            disponible: 'Disponible',
+            por_confirmar: 'Por confirmar',
+            agotado: 'Agotado'
+        };
+
+        let envioEnProgreso = false;
+        let busquedaEnProgreso = false;
+        let colorModalSeleccionado = 'Negro Mate';
+        let esModoTaller = false;
+
+        function obtenerEstadosColores() {
+            const guardados = JSON.parse(localStorage.getItem(CLAVE_COLORES_TALLER) || '{}');
+            const resultado = {};
+            COLORES_TALLER_BASE.forEach(c => {
+                resultado[c.nombre] = guardados[c.nombre] || c.estadoInicial;
+            });
+            return resultado;
+        }
+
+        function cambiarEstadoColorTaller(nombreColor, nuevoEstado) {
+            const estados = obtenerEstadosColores();
+            estados[nombreColor] = nuevoEstado;
+            localStorage.setItem(CLAVE_COLORES_TALLER, JSON.stringify(estados));
+            renderizarColoresEnSitio();
+        }
+
+        function renderizarPaletaModalColores() {
+            const paleta = document.getElementById('paleta-colores');
+            if (!paleta) return;
+            const estados = obtenerEstadosColores();
+
+            const primerNoAgotado = COLORES_TALLER_BASE.find(c => (estados[c.nombre] || c.estadoInicial) !== 'agotado');
+            if (primerNoAgotado && (estados[colorModalSeleccionado] || 'por_confirmar') === 'agotado') {
+                colorModalSeleccionado = primerNoAgotado.nombre;
+            }
+
+            paleta.innerHTML = COLORES_TALLER_BASE.map(c => {
+                const estado = estados[c.nombre] || c.estadoInicial;
+                const agotado = estado === 'agotado';
+                const seleccionado = !agotado && c.nombre === colorModalSeleccionado;
+                const nombreEscapado = c.nombre.replace(/'/g, "\\'");
+
+                return `
+                    <button type="button"
+                        class="opcion-color estado-${estado} ${seleccionado ? 'seleccionado' : ''}"
+                        data-color="${c.nombre}"
+                        ${agotado ? 'disabled aria-disabled="true"' : ''}
+                        onclick="seleccionarColor('${nombreEscapado}', this)">
+                        <span class="muestra-circulo" style="background-color: ${c.hex};"></span>
+                        <span class="opcion-color-texto">
+                            <span>${c.nombre}</span>
+                            <span class="opcion-color-estado">${ETIQUETAS_ESTADO_COLOR[estado]}</span>
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderizarSelectColoresCalculadora() {
+            const selectCalc = document.getElementById('calc-color');
+            if (!selectCalc) return;
+            const estados = obtenerEstadosColores();
+            const valorPrevio = selectCalc.value;
+
+            selectCalc.innerHTML = COLORES_TALLER_BASE.map(c => {
+                const estado = estados[c.nombre] || c.estadoInicial;
+                return `<option value="${c.nombre}">${c.nombre} (${ETIQUETAS_ESTADO_COLOR[estado]})</option>`;
+            }).join('');
+
+            if (valorPrevio && COLORES_TALLER_BASE.some(c => c.nombre === valorPrevio)) {
+                selectCalc.value = valorPrevio;
+            } else {
+                const disp = COLORES_TALLER_BASE.find(c => (estados[c.nombre] || c.estadoInicial) === 'disponible');
+                if (disp) selectCalc.value = disp.nombre;
+            }
+        }
+
+        function renderizarPanelColoresAdmin() {
+            const gridAdmin = document.getElementById('grid-colores-admin');
+            const panelAdmin = document.getElementById('panel-colores-admin');
+            const estados = obtenerEstadosColores();
+
+            if (panelAdmin) {
+                panelAdmin.classList.toggle('visible', Boolean(esModoTaller));
+            }
+
+            if (gridAdmin && esModoTaller) {
+                gridAdmin.innerHTML = COLORES_TALLER_BASE.map(c => {
+                    const estadoActual = estados[c.nombre] || c.estadoInicial;
+                    const nombreEscapado = c.nombre.replace(/'/g, "\\'");
+                    return `
+                        <div class="item-color-admin">
+                            <span>${c.nombre}</span>
+                            <select onchange="cambiarEstadoColorTaller('${nombreEscapado}', this.value)">
+                                <option value="disponible" ${estadoActual === 'disponible' ? 'selected' : ''}>Disponible</option>
+                                <option value="por_confirmar" ${estadoActual === 'por_confirmar' ? 'selected' : ''}>Por confirmar</option>
+                                <option value="agotado" ${estadoActual === 'agotado' ? 'selected' : ''}>Agotado</option>
+                            </select>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderizarColoresEnSitio() {
+            renderizarPaletaModalColores();
+            renderizarSelectColoresCalculadora();
+            renderizarPanelColoresAdmin();
+            if (typeof actualizarCalculadora === 'function') {
+                actualizarCalculadora();
+            }
+        }
+
+        function resetearDatosPrueba() {
+            const confirmar = confirm('¿Borrar pedidos locales, notas del taller, historial del chat y cambios de colores de prueba?');
+            if (!confirmar) return;
+            [CLAVE_PEDIDOS_LOCALES, CLAVE_NOTAS_TALLER, CLAVE_STORAGE, CLAVE_COLORES_TALLER].forEach(k => {
+                localStorage.removeItem(k);
+            });
+            pedidosAdminCache = [];
+            renderizarColoresEnSitio();
+            renderizarChat();
+            cargarPanelAdmin();
+        }
+
+        function setBotonCargando(boton, cargando, textoCarga) {
+            if (!boton) return;
+            if (cargando) {
+                if (!boton.dataset.htmlOriginal) {
+                    boton.dataset.htmlOriginal = boton.innerHTML;
+                }
+                boton.disabled = true;
+                boton.innerHTML = `<span class="spinner-btn"></span> ${textoCarga}`;
+            } else {
+                boton.disabled = false;
+                if (boton.dataset.htmlOriginal) {
+                    boton.innerHTML = boton.dataset.htmlOriginal;
+                }
+            }
+        }
+
+        function toggleMenuMovil() {
+            const enlaces = document.getElementById('nav-enlaces');
+            const btn = document.getElementById('btn-menu-movil');
+            const icono = document.getElementById('icono-menu-movil');
+            const abierto = enlaces.classList.toggle('abierto');
+            btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+            icono.textContent = abierto ? '✕' : '☰';
+        }
+
+        function cerrarMenuMovil() {
+            const enlaces = document.getElementById('nav-enlaces');
+            const btn = document.getElementById('btn-menu-movil');
+            const icono = document.getElementById('icono-menu-movil');
+            if (enlaces.classList.contains('abierto')) {
+                enlaces.classList.remove('abierto');
+                btn.setAttribute('aria-expanded', 'false');
+                icono.textContent = '☰';
+            }
+        }
+
+        function generarCodigoPedido() {
+            const numero = Math.floor(1000 + Math.random() * 9000);
+            return `OL-${numero}`;
+        }
+
+        function registrarEnGoogleSheets(datosPedido) {
+            const historialLocal = JSON.parse(localStorage.getItem(CLAVE_PEDIDOS_LOCALES) || '[]');
+            historialLocal.unshift({
+                fecha: new Date().toLocaleDateString('es-VE'),
+                codigo: datosPedido.codigo,
+                tipoPedido: datosPedido.tipoPedido,
+                cliente: datosPedido.cliente,
+                contacto: datosPedido.contacto,
+                producto: datosPedido.producto,
+                color: datosPedido.color,
+                cantidad: datosPedido.cantidad,
+                fechaEntrega: datosPedido.fechaEntrega,
+                estado: datosPedido.estado || 'En revisión'
+            });
+            localStorage.setItem(CLAVE_PEDIDOS_LOCALES, JSON.stringify(historialLocal));
+
+            return fetch(URL_GOOGLE_SHEETS, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(datosPedido)
+            }).catch(err => console.warn('Registro pendiente:', err));
+        }
+
+        function copiarTextoConFeedback(texto, boton, etiquetaNormal) {
+            navigator.clipboard.writeText(texto).then(() => {
+                boton.textContent = '✓ Copiado';
+                boton.classList.add('copiado');
+                setTimeout(() => {
+                    boton.textContent = etiquetaNormal;
+                    boton.classList.remove('copiado');
+                }, 2200);
+            });
+        }
+
+        function copiarCodigoPedido(codigo, boton) {
+            copiarTextoConFeedback(codigo, boton, 'Código');
+        }
+
+        function copiarMensajeAutomatico(mensajeCodificado, boton) {
+            copiarTextoConFeedback(decodeURIComponent(mensajeCodificado), boton, 'Copiar mensaje');
+        }
+
+        function armarMensajeConfirmacionCliente({ cliente, pedido, colorCantidad, codigo }) {
+            const nombreLimpio = (cliente || 'cliente').trim();
+            const detallePedido = colorCantidad ? `${pedido} (${colorCantidad})` : pedido;
+            return `Hola ${nombreLimpio}, gracias por escribir a OL 3D STUDIO. Ya registramos tu pedido de ${detallePedido} bajo el código ${codigo}. En breve nos comunicamos contigo para confirmar los detalles y continuar.`;
+        }
+
+        function irARastrearConCodigo(codigo) {
+            cerrarModalTicket();
+            cambiarVista('vista-rastreo');
+            const inputRastreo = document.getElementById('input-rastreo');
+            inputRastreo.value = codigo;
+            document.getElementById('form-rastreo').dispatchEvent(new Event('submit'));
+        }
+
+        function construirHTMLTicket(datos) {
+            const colorCantidad = datos.mostrarColorCantidad === false
+                ? ''
+                : `${datos.color} · ${datos.cantidad}`;
+            const mensajeAuto = armarMensajeConfirmacionCliente({
+                cliente: datos.cliente,
+                pedido: datos.producto,
+                colorCantidad,
+                codigo: datos.codigo
+            });
+            const mensajeEncoded = encodeURIComponent(mensajeAuto);
+
+            return `
+                <div class="ticket-comprobante">
+                    <div class="ticket-cabecera">
+                        <div>
+                            <span style="font-size: 0.78rem; color: var(--gris-texto); display: block;">Código</span>
+                            <span class="ticket-codigo-grande">${datos.codigo}</span>
+                        </div>
+                        <div class="ticket-botones-cabecera">
+                            <button type="button" class="btn-copiar-codigo btn-copiar-mensaje" onclick="copiarMensajeAutomatico('${mensajeEncoded}', this)">Copiar mensaje</button>
+                            <button type="button" class="btn-copiar-codigo" onclick="copiarCodigoPedido('${datos.codigo}', this)">Código</button>
+                        </div>
+                    </div>
+                    <div class="ticket-mensaje-auto">${mensajeAuto}</div>
+                    <ul class="ticket-lista">
+                        <li><strong>Cliente:</strong> ${datos.cliente}</li>
+                        <li><strong>Pedido:</strong> ${datos.producto}</li>
+                        <li><strong>Color / Cant.:</strong> ${datos.color} · ${datos.cantidad}</li>
+                        <li><strong>Entrega:</strong> ${datos.entrega}</li>
+                    </ul>
+                    <button type="button" class="btn-ir-rastreo-ticket" onclick="irARastrearConCodigo('${datos.codigo}')">
+                        Rastrear ahora →
+                    </button>
+                </div>
+            `;
+        }
+
+        function cerrarModalTicket() {
+            document.getElementById('modal-ticket-catalogo').classList.remove('abierto');
+        }
+
+        function cambiarVista(idVista) {
+            cerrarMenuMovil();
+            document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+            const vistaSeleccionada = document.getElementById(idVista);
+            if (vistaSeleccionada) vistaSeleccionada.classList.add('activa');
+
+            if (idVista === 'vista-admin') cargarPanelAdmin();
+            if (idVista === 'vista-calculadora') renderizarSelectColoresCalculadora();
+
+            const vistaEnNavbar = (idVista === 'vista-cotizar' || idVista === 'vista-catalogo') ? 'vista-servicios' : idVista;
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('activo');
+                if (btn.getAttribute('data-vista') === vistaEnNavbar) btn.classList.add('activo');
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- RASTREO ---
+        document.getElementById('form-rastreo').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (busquedaEnProgreso) return;
+
+            const termino = document.getElementById('input-rastreo').value.trim();
+            if (!termino) return;
+
+            const btnBuscar = document.getElementById('btn-buscar-rastreo');
+            const contenedor = document.getElementById('resultados-rastreo');
+
+            busquedaEnProgreso = true;
+            setBotonCargando(btnBuscar, true, 'Buscando...');
+            contenedor.innerHTML = `<div class="banner-cargando-rastreo"><span class="spinner-btn"></span> Buscando pedido...</div>`;
+
+            let pedidosEncontrados = [];
+
+            try {
+                const resp = await fetch(`${URL_GOOGLE_SHEETS}?q=${encodeURIComponent(termino)}`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data && Array.isArray(data.pedidos)) pedidosEncontrados = data.pedidos;
+                }
+            } catch (err) {
+                console.warn('Respaldo local:', err);
+            } finally {
+                busquedaEnProgreso = false;
+                setBotonCargando(btnBuscar, false);
+            }
+
+            if (pedidosEncontrados.length === 0) {
+                const locales = JSON.parse(localStorage.getItem(CLAVE_PEDIDOS_LOCALES) || '[]');
+                const qLower = termino.toLowerCase();
+                pedidosEncontrados = locales.filter(p =>
+                    (p.codigo && p.codigo.toLowerCase() === qLower) ||
+                    (p.contacto && p.contacto.toLowerCase().includes(qLower))
+                );
+            }
+
+            renderizarResultadosRastreo(pedidosEncontrados, termino);
+        });
+
+        function renderizarResultadosRastreo(lista, termino) {
+            const contenedor = document.getElementById('resultados-rastreo');
+            contenedor.innerHTML = '';
+
+            if (!lista || lista.length === 0) {
+                contenedor.innerHTML = `<div class="mensaje-rastreo-info">No encontramos pedidos con <strong>"${termino}"</strong>. Revisa el código o escríbenos por WhatsApp al <strong>0424-9615302</strong>.</div>`;
+                return;
+            }
+
+            const fases = ['En revisión', 'Imprimiendo', 'Acabado / Detalles', 'Listo para entregar'];
+
+            lista.forEach(pedido => {
+                const estadoTexto = (pedido.estado || 'En revisión').trim();
+                const estadoLower = estadoTexto.toLowerCase();
+
+                let indiceActual = 0;
+                if (estadoLower.includes('imprim')) indiceActual = 1;
+                else if (estadoLower.includes('acabad') || estadoLower.includes('detalle')) indiceActual = 2;
+                else if (estadoLower.includes('listo') || estadoLower.includes('entreg')) indiceActual = 3;
+
+                const pasosHTML = fases.map((nombreFase, idx) => {
+                    let clase = 'paso-fase';
+                    if (idx < indiceActual) clase += ' completado';
+                    if (idx === indiceActual) clase += ' actual';
+                    return `<div class="${clase}">${idx + 1}. ${nombreFase}</div>`;
+                }).join('');
+
+                const tarjeta = document.createElement('article');
+                tarjeta.className = 'tarjeta-estado-pedido';
+                tarjeta.innerHTML = `
+                    <div class="cabecera-tarjeta-rastreo">
+                        <div>
+                            <span class="codigo-pill">${pedido.codigo || 'PEDIDO'}</span>
+                            <strong style="margin-left: 8px;">${pedido.cliente || 'Cliente'}</strong>
+                        </div>
+                        <span class="estado-pill">${estadoTexto}</span>
+                    </div>
+                    <div class="barra-progreso-fases">${pasosHTML}</div>
+                    <div class="detalles-rastreo-grid">
+                        <div><strong>Pieza:</strong> ${pedido.producto || 'Personalizado'}</div>
+                        <div><strong>Color:</strong> ${pedido.color || 'A confirmar'}</div>
+                        <div><strong>Cantidad:</strong> ${pedido.cantidad || '1'}</div>
+                        <div><strong>Entrega:</strong> ${pedido.fechaEntrega || 'A coordinar'}</div>
+                    </div>
+                `;
+                contenedor.appendChild(tarjeta);
+            });
+        }
+
+        // --- ADMIN ---
+        let pedidosAdminCache = [];
+
+        function obtenerNotasTaller() {
+            try { return JSON.parse(localStorage.getItem(CLAVE_NOTAS_TALLER) || '{}'); }
+            catch (e) { return {}; }
+        }
+
+        function guardarNotaPedidoAdmin(codigo, valor) {
+            const notas = obtenerNotasTaller();
+            notas[codigo] = valor;
+            localStorage.setItem(CLAVE_NOTAS_TALLER, JSON.stringify(notas));
+        }
+
+        async function cargarPanelAdmin() {
+            const grid = document.getElementById('grid-pedidos-admin');
+            const btnRefrescar = document.getElementById('btn-refrescar-admin');
+
+            renderizarPanelColoresAdmin();
+            setBotonCargando(btnRefrescar, true, 'Cargando...');
+            grid.innerHTML = `<div class="banner-cargando-rastreo" style="grid-column: 1 / -1;"><span class="spinner-btn"></span> Cargando pedidos...</div>`;
+
+            const locales = JSON.parse(localStorage.getItem(CLAVE_PEDIDOS_LOCALES) || '[]');
+            let remotos = [];
+
+            try {
+                const resp = await fetch(`${URL_GOOGLE_SHEETS}?q=OL-`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data && Array.isArray(data.pedidos)) remotos = data.pedidos;
+                }
+            } catch (err) {
+                console.warn('Usando pedidos locales:', err);
+            } finally {
+                setBotonCargando(btnRefrescar, false);
+            }
+
+            const mapaPedidos = new Map();
+            remotos.forEach(p => { if (p.codigo) mapaPedidos.set(p.codigo, p); });
+            locales.forEach(p => { if (p.codigo && !mapaPedidos.has(p.codigo)) mapaPedidos.set(p.codigo, p); });
+
+            pedidosAdminCache = Array.from(mapaPedidos.values());
+            renderizarPedidosAdmin();
+        }
+
+        function extraerTelefonoWhatsApp(contacto) {
+            if (!contacto) return '';
+            const soloDigitos = contacto.replace(/\D/g, '');
+            if (soloDigitos.startsWith('04') && soloDigitos.length === 11) return '58' + soloDigitos.substring(1);
+            if (soloDigitos.startsWith('584') && soloDigitos.length === 12) return soloDigitos;
+            return '';
+        }
+
+        function renderizarPedidosAdmin() {
+            const grid = document.getElementById('grid-pedidos-admin');
+            const textoFiltro = document.getElementById('admin-busqueda').value.trim().toLowerCase();
+            const tipoFiltro = document.getElementById('admin-filtro-tipo').value;
+            const estadoFiltro = document.getElementById('admin-filtro-estado').value;
+            const notasGuardadas = obtenerNotasTaller();
+
+            const totalConWs = pedidosAdminCache.filter(p => Boolean(extraerTelefonoWhatsApp(p.contacto))).length;
+            document.getElementById('stat-total').textContent = pedidosAdminCache.length;
+            document.getElementById('stat-revision').textContent = pedidosAdminCache.filter(p => (p.estado || 'En revisión').toLowerCase().includes('revis')).length;
+            document.getElementById('stat-imprimiendo').textContent = pedidosAdminCache.filter(p => (p.estado || '').toLowerCase().includes('imprim')).length;
+            document.getElementById('stat-listos').textContent = pedidosAdminCache.filter(p => (p.estado || '').toLowerCase().includes('listo')).length;
+            document.getElementById('stat-ws').textContent = totalConWs;
+
+            const filtrados = pedidosAdminCache.filter(p => {
+                const coincideEstado = estadoFiltro === 'todos' || (p.estado || 'En revisión') === estadoFiltro;
+                const tipoStr = (p.tipoPedido || '').toLowerCase();
+                let coincideTipo = true;
+                if (tipoFiltro === 'catalogo') coincideTipo = tipoStr.includes('catálogo') || tipoStr.includes('catalogo');
+                else if (tipoFiltro === 'arquitectura') coincideTipo = tipoStr.includes('arquitectura') || tipoStr.includes('maqueta');
+                else if (tipoFiltro === 'personalizado') coincideTipo = tipoStr.includes('personalizado');
+
+                const textoCompleto = `${p.codigo || ''} ${p.cliente || ''} ${p.producto || ''} ${p.contacto || ''} ${notasGuardadas[p.codigo] || ''}`.toLowerCase();
+                return coincideEstado && coincideTipo && (!textoFiltro || textoCompleto.includes(textoFiltro));
+            });
+
+            grid.innerHTML = '';
+
+            if (filtrados.length === 0) {
+                grid.innerHTML = `<div class="mensaje-rastreo-info" style="grid-column: 1 / -1;">No hay pedidos con este filtro.</div>`;
+                return;
+            }
+
+            const estadosPosibles = ['En revisión', 'Imprimiendo', 'Acabado / Detalles', 'Listo para entregar'];
+
+            filtrados.forEach(pedido => {
+                const estadoActual = pedido.estado || 'En revisión';
+                const opcionesSelect = estadosPosibles.map(est =>
+                    `<option value="${est}" ${est === estadoActual ? 'selected' : ''}>${est}</option>`
+                ).join('');
+
+                const notaActual = notasGuardadas[pedido.codigo] || '';
+                const telefonoWa = extraerTelefonoWhatsApp(pedido.contacto);
+                const msgNotificacion = encodeURIComponent(
+                    `Hola *${pedido.cliente || ''}*, te escribimos de *OL 3D STUDIO*.\n\n` +
+                    `Tu pedido *${pedido.codigo}* (${pedido.producto || 'Pieza 3D'}) está ahora en: *${estadoActual}*.`
+                );
+
+                const botonWaHTML = telefonoWa
+                    ? `<a href="https://wa.me/${telefonoWa}?text=${msgNotificacion}" target="_blank" rel="noopener noreferrer" class="btn-avisar-ws-cliente" id="ws-link-${pedido.codigo}">Avisar por WhatsApp</a>`
+                    : '';
+
+                const card = document.createElement('article');
+                card.className = 'tarjeta-admin-pedido';
+                card.innerHTML = `
+                    <div class="admin-card-top">
+                        <span class="codigo-pill">${pedido.codigo}</span>
+                        <span class="admin-card-fecha">${pedido.fecha || ''}</span>
+                    </div>
+                    <div class="admin-card-info">
+                        <div><strong>Cliente:</strong> ${pedido.cliente || ''}</div>
+                        <div><strong>Contacto:</strong> ${pedido.contacto || ''}</div>
+                        <div><strong>Pieza:</strong> ${pedido.producto || ''}</div>
+                        <div><strong>Color / Cant.:</strong> ${pedido.color || ''} · ${pedido.cantidad || ''}</div>
+                    </div>
+                    <div class="admin-notas-box">
+                        <label for="nota-taller-${pedido.codigo}">Nota interna</label>
+                        <input type="text" id="nota-taller-${pedido.codigo}" class="admin-notas-input" value="${notaActual.replace(/"/g, '&quot;')}" placeholder="Anticipo, material, entrega..." oninput="guardarNotaPedidoAdmin('${pedido.codigo}', this.value)">
+                    </div>
+                    <div class="admin-control-estado">
+                        <label for="select-estado-${pedido.codigo}">Estado</label>
+                        <div class="fila-select-estado">
+                            <select id="select-estado-${pedido.codigo}" onchange="cambiarEstadoPedidoAdmin('${pedido.codigo}', this.value)">
+                                ${opcionesSelect}
+                            </select>
+                        </div>
+                        <div class="feedback-guardado-admin" id="msg-guardado-${pedido.codigo}">✓ Guardado</div>
+                        ${botonWaHTML}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function cambiarEstadoPedidoAdmin(codigo, nuevoEstado) {
+            const locales = JSON.parse(localStorage.getItem(CLAVE_PEDIDOS_LOCALES) || '[]');
+            const idxLocal = locales.findIndex(p => p.codigo === codigo);
+            if (idxLocal !== -1) {
+                locales[idxLocal].estado = nuevoEstado;
+                localStorage.setItem(CLAVE_PEDIDOS_LOCALES, JSON.stringify(locales));
+            }
+
+            const pedidoEnCache = pedidosAdminCache.find(p => p.codigo === codigo);
+            if (pedidoEnCache) pedidoEnCache.estado = nuevoEstado;
+
+            const enlaceWs = document.getElementById(`ws-link-${codigo}`);
+            if (enlaceWs && pedidoEnCache) {
+                const telefonoWa = extraerTelefonoWhatsApp(pedidoEnCache.contacto);
+                if (telefonoWa) {
+                    const msgNuevo = encodeURIComponent(
+                        `Hola *${pedidoEnCache.cliente || ''}*, te escribimos de *OL 3D STUDIO*.\n\n` +
+                        `Tu pedido *${codigo}* (${pedidoEnCache.producto || 'Pieza 3D'}) está ahora en: *${nuevoEstado}*.`
+                    );
+                    enlaceWs.href = `https://wa.me/${telefonoWa}?text=${msgNuevo}`;
+                }
+            }
+
+            fetch(URL_GOOGLE_SHEETS, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ accion: 'actualizarEstado', codigo, estado: nuevoEstado })
+            }).catch(err => console.warn('Sincronización pendiente:', err));
+
+            const badgeGuardado = document.getElementById(`msg-guardado-${codigo}`);
+            if (badgeGuardado) {
+                badgeGuardado.style.display = 'block';
+                setTimeout(() => { badgeGuardado.style.display = 'none'; }, 2000);
+            }
+        }
+
+        // --- CALCULADORA ---
+        let tamanoCalcSeleccionado = 'mini';
+
+        function seleccionarTamanoCalc(boton) {
+            document.querySelectorAll('.btn-tamano-calc').forEach(b => b.classList.remove('activo'));
+            boton.classList.add('activo');
+            tamanoCalcSeleccionado = boton.getAttribute('data-tamano');
+            actualizarCalculadora();
+        }
+
+        function sincronizarCantidadCalc(origen) {
+            const range = document.getElementById('calc-cantidad-range');
+            const num = document.getElementById('calc-cantidad-num');
+            if (origen === 'range') {
+                num.value = range.value;
+            } else {
+                let val = parseInt(num.value, 10);
+                if (isNaN(val) || val < 1) val = 1;
+                range.value = Math.min(val, 50);
+            }
+            actualizarCalculadora();
+        }
+
+        function actualizarCalculadora() {
+            const tarifasBase = {
+                mini:    { min: 2.5,  max: 4.0,  etiqueta: 'Mini (hasta 6 cm)',    horasMin: 0.8, horasMax: 1.5 },
+                pequeno: { min: 5.0,  max: 8.5,  etiqueta: 'Pequeño (6 a 10 cm)',  horasMin: 2.0, horasMax: 3.5 },
+                mediano: { min: 10.0, max: 16.0, etiqueta: 'Mediano (10 a 16 cm)', horasMin: 4.5, horasMax: 7.5 },
+                grande:  { min: 18.0, max: 30.0, etiqueta: 'Grande (16 a 24 cm)',  horasMin: 8.0, horasMax: 14.0 }
+            };
+
+            const material = document.getElementById('calc-material').value;
+            const archivo = document.getElementById('calc-archivo').value;
+            const acabado = document.getElementById('calc-acabado').value;
+            const selectColor = document.getElementById('calc-color');
+            const colorNombre = selectColor ? selectColor.value : 'Negro Mate';
+            const estadosColores = obtenerEstadosColores();
+            const colorObj = COLORES_TALLER_BASE.find(c => c.nombre === colorNombre);
+            const estadoColor = estadosColores[colorNombre] || (colorObj ? colorObj.estadoInicial : 'por_confirmar');
+
+            const badgeColorCalc = document.getElementById('calc-estado-color');
+            if (badgeColorCalc) {
+                badgeColorCalc.className = `estado-color-calc-texto estado-${estadoColor}`;
+                badgeColorCalc.textContent = `Estado en taller: ${ETIQUETAS_ESTADO_COLOR[estadoColor] || 'Por confirmar'}`;
+            }
+
+            let cantidad = parseInt(document.getElementById('calc-cantidad-num').value, 10);
+            if (isNaN(cantidad) || cantidad < 1) cantidad = 1;
+
+            const base = tarifasBase[tamanoCalcSeleccionado];
+            let unitMin = base.min;
+            let unitMax = base.max;
+            let factorTiempo = 1;
+
+            if (material === 'petg') { unitMin *= 1.15; unitMax *= 1.15; factorTiempo *= 1.1; }
+            if (acabado === 'multicolor') { unitMin *= 1.25; unitMax *= 1.30; factorTiempo *= 1.35; }
+            else if (acabado === 'funcional') { unitMin *= 1.20; unitMax *= 1.20; factorTiempo *= 1.25; }
+
+            let descuento = 0;
+            const badgeDto = document.getElementById('calc-badge-descuento');
+            if (cantidad >= 25) { descuento = 0.20; badgeDto.textContent = '20 % de descuento aplicado'; }
+            else if (cantidad >= 10) { descuento = 0.10; badgeDto.textContent = '10 % de descuento aplicado'; }
+            else { badgeDto.textContent = '10 % dto. desde 10 uds. · 20 % desde 25 uds.'; }
+
+            unitMin *= (1 - descuento);
+            unitMax *= (1 - descuento);
+
+            let totalMin = unitMin * cantidad;
+            let totalMax = unitMax * cantidad;
+            if (archivo === 'diseno') { totalMin += 5.0; totalMax += 12.0; }
+
+            document.getElementById('calc-rango-precio').textContent = `$${totalMin.toFixed(2)} – $${totalMax.toFixed(2)}`;
+            document.getElementById('calc-unitario-info').textContent =
+                archivo === 'diseno'
+                    ? `Incluye diseño + aprox. $${unitMin.toFixed(2)}–$${unitMax.toFixed(2)} c/u`
+                    : `Aprox. $${unitMin.toFixed(2)} – $${unitMax.toFixed(2)} por unidad`;
+
+            document.getElementById('res-tamano').textContent = base.etiqueta;
+            document.getElementById('res-material').textContent = material.toUpperCase();
+            document.getElementById('res-color').textContent = `${colorNombre} (${ETIQUETAS_ESTADO_COLOR[estadoColor] || 'Por confirmar'})`;
+            document.getElementById('res-archivo').textContent = archivo === 'tengo' ? 'Ya tengo archivo' : 'Necesito diseño 3D';
+            document.getElementById('res-acabado').textContent =
+                acabado === 'uncolor' ? 'Un color estándar' : (acabado === 'multicolor' ? 'Varios colores' : 'Reforzado funcional');
+            document.getElementById('res-cantidad').textContent = cantidad === 1 ? '1 unidad' : `${cantidad} unidades`;
+            document.getElementById('res-tiempo').textContent =
+                `${(base.horasMin * factorTiempo * cantidad).toFixed(1)} – ${(base.horasMax * factorTiempo * cantidad).toFixed(1)} h`;
+        }
+
+        function transferirCalculoACotizacion() {
+            const archivo = document.getElementById('calc-archivo').value;
+            const material = document.getElementById('calc-material').value.toUpperCase();
+            const colorNombre = document.getElementById('calc-color')?.value || 'Negro Mate';
+            const cantidad = document.getElementById('calc-cantidad-num').value || '1';
+            const rango = document.getElementById('calc-rango-precio').textContent;
+            const tamanoTexto = document.getElementById('res-tamano').textContent;
+
+            document.getElementById('tipo-solicitud').selectedIndex = archivo === 'tengo' ? 1 : 2;
+            document.getElementById('medidas').value = `${tamanoTexto} (${material})`;
+            document.getElementById('color').value = `${colorNombre}, ${cantidad} unidad(es)`;
+            document.getElementById('descripcion').value = `Estimado previo: ${rango} (${tamanoTexto}, ${material}, ${colorNombre}). `;
+            cambiarVista('vista-cotizar');
+        }
+
+        function enviarCalculoDirectoWhatsApp() {
+            const mensaje =
+                `Hola *OL 3D STUDIO*, vi este estimado en su calculadora:\n` +
+                `• Rango: *${document.getElementById('calc-rango-precio').textContent}*\n` +
+                `• Tamaño: ${document.getElementById('res-tamano').textContent}\n` +
+                `• Material: ${document.getElementById('res-material').textContent}\n` +
+                `• Color: ${document.getElementById('res-color').textContent}\n` +
+                `• Cantidad: ${document.getElementById('res-cantidad').textContent}`;
+            window.open(`https://wa.me/584249615302?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // --- ADJUNTOS ---
+        function manejarArchivosAdjuntos(idInput, idContenedorPreviews, idNota) {
+            const input = document.getElementById(idInput);
+            const contenedor = document.getElementById(idContenedorPreviews);
+            const nota = document.getElementById(idNota);
+            contenedor.innerHTML = '';
+
+            if (!input.files || input.files.length === 0) {
+                nota.style.display = 'none';
+                return;
+            }
+
+            Array.from(input.files).forEach(archivo => {
+                const item = document.createElement('div');
+                item.className = 'item-preview';
+                if (archivo.type.startsWith('image/')) {
+                    const img = document.createElement('img');
+                    img.src = URL.createObjectURL(archivo);
+                    item.appendChild(img);
+                } else {
+                    item.textContent = archivo.name.split('.').pop().toUpperCase();
+                }
+                contenedor.appendChild(item);
+            });
+
+            nota.textContent = `${input.files.length} archivo(s) listo(s) para adjuntar en el chat o correo.`;
+            nota.style.display = 'block';
+        }
+
+        function obtenerResumenAdjuntos(idInput, idLink) {
+            const inputArchivos = document.getElementById(idInput);
+            const linkTexto = document.getElementById(idLink).value.trim();
+            const partes = [];
+            if (inputArchivos && inputArchivos.files && inputArchivos.files.length > 0) {
+                partes.push(Array.from(inputArchivos.files).map(f => f.name).join(', '));
+            }
+            if (linkTexto) partes.push(linkTexto);
+            return partes.length > 0 ? partes.join(' | ') : 'Ninguno';
+        }
+
+        // --- CATÁLOGO ---
+        let categoriaModalActual = '';
+        let tituloModalActual = '';
+
+        function filtrarCatalogo(categoria, boton) {
+            document.querySelectorAll('.btn-filtro').forEach(btn => btn.classList.remove('activo'));
+            boton.classList.add('activo');
+            document.querySelectorAll('.tarjeta-producto').forEach(tarjeta => {
+                tarjeta.style.display = (categoria === 'todos' || tarjeta.getAttribute('data-categoria') === categoria) ? 'flex' : 'none';
+            });
+        }
+
+        function abrirModalCategoria(categoria) {
+            categoriaModalActual = categoria;
+            const badge = document.getElementById('modal-categoria-badge');
+            const titulo = document.getElementById('modal-titulo-producto');
+            const contenedor = document.getElementById('campos-dinamicos-categoria');
+
+            document.getElementById('modal-color-otro').value = '';
+            document.getElementById('modal-archivos-ejemplo').value = '';
+            document.getElementById('modal-previews').innerHTML = '';
+            document.getElementById('modal-link-ejemplo').value = '';
+            document.getElementById('modal-nota-adjunto').style.display = 'none';
+
+            if (categoria === 'maquetas') {
+                tituloModalActual = 'Maquetas';
+                badge.textContent = 'Maquetas';
+                titulo.textContent = tituloModalActual;
+                contenedor.innerHTML = `
+                    <div class="fila-doble">
+                        <div class="grupo-campo">
+                            <label for="cat-arqui-escala">Escala *</label>
+                            <input type="text" id="cat-arqui-escala" placeholder="Ej. 1:50 o 1:100" required>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="cat-cantidad">Cantidad *</label>
+                            <input type="text" id="cat-cantidad" value="1" required>
+                        </div>
+                    </div>
+                    <div class="grupo-campo">
+                        <label for="cat-dato-2">Detalle de la maqueta *</label>
+                        <input type="text" id="cat-dato-2" placeholder="Mobiliario, vegetación, volumetría..." required>
+                    </div>
+                `;
+            } else {
+                const titulos = {
+                    llaveros: 'Llaveros',
+                    juguetes: 'Articulados & Fidgets',
+                    funcionales: 'Funcionales'
+                };
+                tituloModalActual = titulos[categoria] || 'Catálogo';
+                badge.textContent = tituloModalActual;
+                titulo.textContent = tituloModalActual;
+                contenedor.innerHTML = `
+                    <div class="fila-doble">
+                        <div class="grupo-campo">
+                            <label for="cat-dato-1">Diseño / Modelo *</label>
+                            <input type="text" id="cat-dato-1" placeholder="Ej. Nombre, logo, ajolote..." required>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="cat-cantidad">Cantidad *</label>
+                            <input type="number" id="cat-cantidad" value="1" min="1" required>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderizarPaletaModalColores();
+            document.getElementById('modal-catalogo').classList.add('abierto');
+        }
+
+        function cerrarModalCatalogo() {
+            document.getElementById('modal-catalogo').classList.remove('abierto');
+        }
+
+        function cerrarModalSiFondo(e) {
+            if (e.target.id === 'modal-catalogo') cerrarModalCatalogo();
+        }
+
+        function seleccionarColor(nombreColor, botonColor) {
+            const estados = obtenerEstadosColores();
+            if ((estados[nombreColor] || 'por_confirmar') === 'agotado') return;
+
+            document.querySelectorAll('.opcion-color').forEach(op => op.classList.remove('seleccionado'));
+            if (botonColor) botonColor.classList.add('seleccionado');
+            colorModalSeleccionado = nombreColor;
+            document.getElementById('modal-color-otro').value = '';
+        }
+
+        function enviarPedidoCatalogo(canal, botonPresionado) {
+            if (envioEnProgreso) return;
+            const formModal = document.getElementById('form-modal-catalogo');
+            if (!formModal.checkValidity()) { formModal.reportValidity(); return; }
+
+            const estadosColores = obtenerEstadosColores();
+            const colorOtro = document.getElementById('modal-color-otro').value.trim();
+            if (!colorOtro && (estadosColores[colorModalSeleccionado] || 'por_confirmar') === 'agotado') {
+                alert('Ese color está agotado en taller. Elige otro color disponible o escríbelo en la casilla de otro color.');
+                return;
+            }
+
+            envioEnProgreso = true;
+            const btnWs = document.getElementById('btn-modal-ws');
+            const btnGmail = document.getElementById('btn-modal-gmail');
+            setBotonCargando(botonPresionado, true, 'Enviando...');
+            if (btnWs) btnWs.disabled = true;
+            if (btnGmail) btnGmail.disabled = true;
+
+            const codigoGenerado = generarCodigoPedido();
+            const clienteNombre = document.getElementById('modal-cliente-nombre').value.trim();
+            const clienteContacto = document.getElementById('modal-cliente-contacto').value.trim();
+            const colorFinal = colorOtro || colorModalSeleccionado;
+            const entregaModal = document.getElementById('modal-entrega').value;
+            const cantidad = document.getElementById('cat-cantidad')?.value || '1';
+            const detalle = document.getElementById('cat-dato-1')?.value || document.getElementById('cat-dato-2')?.value || '';
+            const escala = document.getElementById('cat-arqui-escala')?.value || '';
+            const resumenAdjuntos = obtenerResumenAdjuntos('modal-archivos-ejemplo', 'modal-link-ejemplo');
+            const pedidoResumen = `${tituloModalActual} (${detalle})`;
+
+            registrarEnGoogleSheets({
+                codigo: codigoGenerado,
+                tipoPedido: categoriaModalActual === 'maquetas' ? 'Catálogo - Arquitectura' : 'Catálogo',
+                cliente: clienteNombre,
+                contacto: clienteContacto,
+                producto: pedidoResumen,
+                opciones: escala ? `Escala: ${escala}` : '',
+                color: colorFinal,
+                cantidad,
+                fechaEntrega: 'A coordinar',
+                detalles: `Entrega: ${entregaModal} | Ref: ${resumenAdjuntos}`,
+                canal: canal.toUpperCase(),
+                estado: 'En revisión'
+            });
+
+            const textoPedido =
+                `Hola *OL 3D STUDIO*, soy *${clienteNombre}* (${clienteContacto}).\n` +
+                `Pedido: *${pedidoResumen}* · Código *${codigoGenerado}*\n` +
+                (escala ? `• Escala: ${escala}\n` : '') +
+                `• Color: ${colorFinal}\n` +
+                `• Cantidad: ${cantidad}\n` +
+                `• Entrega: ${entregaModal}\n` +
+                `• Referencia: ${resumenAdjuntos}`;
+
+            setTimeout(() => {
+                if (canal === 'whatsapp') {
+                    window.open(`https://wa.me/584249615302?text=${encodeURIComponent(textoPedido)}`, '_blank', 'noopener,noreferrer');
+                } else {
+                    const asunto = encodeURIComponent(`Pedido ${codigoGenerado} - ${tituloModalActual} (${clienteNombre})`);
+                    const cuerpo = encodeURIComponent(textoPedido.replace(/\*/g, ''));
+                    window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=london.oriana1603@gmail.com&su=${asunto}&body=${cuerpo}`, '_blank', 'noopener,noreferrer');
+                }
+
+                cerrarModalCatalogo();
+                document.getElementById('contenido-ticket-modal').innerHTML = construirHTMLTicket({
+                    codigo: codigoGenerado,
+                    cliente: clienteNombre,
+                    producto: pedidoResumen,
+                    color: colorFinal,
+                    cantidad,
+                    entrega: entregaModal
+                });
+                document.getElementById('modal-ticket-catalogo').classList.add('abierto');
+
+                setBotonCargando(botonPresionado, false);
+                if (btnWs) btnWs.disabled = false;
+                if (btnGmail) btnGmail.disabled = false;
+                envioEnProgreso = false;
+            }, 450);
+        }
+
+        // --- COTIZAR IDEA ---
+        const formulario = document.getElementById('form-pedido');
+        const mensajeExito = document.getElementById('mensaje-exito');
+
+        function enviarCotizacion(canal, botonPresionado) {
+            if (envioEnProgreso) return;
+            if (!formulario.checkValidity()) { formulario.reportValidity(); return; }
+
+            envioEnProgreso = true;
+            const btnWs = document.getElementById('btn-cotizar-ws');
+            const btnGmail = document.getElementById('btn-cotizar-gmail');
+            setBotonCargando(botonPresionado, true, 'Enviando...');
+            if (btnWs) btnWs.disabled = true;
+            if (btnGmail) btnGmail.disabled = true;
+
+            const codigoGenerado = generarCodigoPedido();
+            const nombre = document.getElementById('nombre').value.trim();
+            const correoCliente = document.getElementById('correo-cliente').value.trim();
+            const whatsapp = document.getElementById('whatsapp').value.trim();
+            const tipoSolicitud = document.getElementById('tipo-solicitud').value;
+            const medidas = document.getElementById('medidas').value.trim();
+            const color = document.getElementById('color').value.trim();
+            const acabado = document.getElementById('acabado').value;
+            const metodoEntrega = document.getElementById('metodo-entrega').value;
+            const descripcion = document.getElementById('descripcion').value.trim();
+            const referencias = obtenerResumenAdjuntos('cotizar-archivos-ejemplo', 'referencias');
+
+            registrarEnGoogleSheets({
+                codigo: codigoGenerado,
+                tipoPedido: 'Personalizado',
+                cliente: nombre,
+                contacto: `${whatsapp} / ${correoCliente}`,
+                producto: `${tipoSolicitud} - ${descripcion}`,
+                opciones: `Medidas: ${medidas} | Acabado: ${acabado}`,
+                color,
+                cantidad: color,
+                fechaEntrega: 'A coordinar',
+                detalles: `Entrega: ${metodoEntrega} | Ref: ${referencias}`,
+                canal: canal.toUpperCase(),
+                estado: 'En revisión'
+            });
+
+            const textoMensaje =
+                `Hola *OL 3D STUDIO*, quiero cotizar una idea (Código *${codigoGenerado}*):\n\n` +
+                `• Nombre: ${nombre}\n` +
+                `• WhatsApp: ${whatsapp}\n` +
+                `• Correo: ${correoCliente}\n` +
+                `• Tipo: ${tipoSolicitud}\n` +
+                `• Medidas / escala: ${medidas}\n` +
+                `• Color y cantidad: ${color}\n` +
+                `• Acabado: ${acabado}\n` +
+                `• Entrega: ${metodoEntrega}\n` +
+                `• Detalles: ${descripcion}\n` +
+                `• Referencia: ${referencias}`;
+
+            const htmlTicket = construirHTMLTicket({
+                codigo: codigoGenerado,
+                cliente: nombre,
+                producto: `${tipoSolicitud}: ${descripcion}`,
+                color,
+                cantidad: 'Ver detalle',
+                entrega: metodoEntrega,
+                mostrarColorCantidad: false
+            });
+
+            setTimeout(() => {
+                if (canal === 'whatsapp') {
+                    window.open(`https://wa.me/584249615302?text=${encodeURIComponent(textoMensaje)}`, '_blank', 'noopener,noreferrer');
+                    mensajeExito.innerHTML = 'Se abrió <strong>WhatsApp</strong> con tu solicitud.' + htmlTicket;
+                } else {
+                    const asunto = encodeURIComponent(`Cotización ${codigoGenerado} - ${nombre}`);
+                    const cuerpo = encodeURIComponent(textoMensaje.replace(/\*/g, ''));
+                    window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=london.oriana1603@gmail.com&su=${asunto}&body=${cuerpo}`, '_blank', 'noopener,noreferrer');
+                    mensajeExito.innerHTML = 'Se abrió <strong>Gmail</strong> con tu solicitud.' + htmlTicket;
+                }
+                mensajeExito.style.display = 'block';
+
+                setBotonCargando(botonPresionado, false);
+                if (btnWs) btnWs.disabled = false;
+                if (btnGmail) btnGmail.disabled = false;
+                envioEnProgreso = false;
+            }, 450);
+        }
+
+        // --- CHAT ---
+        const mensajesIniciales = [
+            { emisor: 'studio', autor: 'OL 3D STUDIO', texto: '¡Hola! Déjanos tu consulta o feedback aquí.', hora: 'Ahora' }
+        ];
+
+        function obtenerMensajes() {
+            const guardados = localStorage.getItem(CLAVE_STORAGE);
+            return guardados ? JSON.parse(guardados) : mensajesIniciales;
+        }
+
+        function guardarMensajes(lista) {
+            localStorage.setItem(CLAVE_STORAGE, JSON.stringify(lista));
+        }
+
+        function renderizarChat() {
+            const chatCuerpo = document.getElementById('chat-cuerpo');
+            const mensajes = obtenerMensajes();
+            chatCuerpo.innerHTML = '';
+
+            mensajes.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = `burbuja-msg ${msg.emisor === 'studio' ? 'msg-studio' : 'msg-usuario'}`;
+                const meta = document.createElement('span');
+                meta.className = 'msg-meta';
+                meta.textContent = `${msg.autor} · ${msg.hora}`;
+                const contenido = document.createElement('div');
+                contenido.textContent = msg.texto;
+                div.appendChild(meta);
+                div.appendChild(contenido);
+                chatCuerpo.appendChild(div);
+            });
+
+            chatCuerpo.scrollTop = chatCuerpo.scrollHeight;
+        }
+
+        function agregarMensajeAlChat(texto) {
+            const mensajes = obtenerMensajes();
+            const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (esModoTaller) {
+                mensajes.push({ emisor: 'studio', autor: 'OL 3D STUDIO', texto, hora });
+            } else {
+                const nombreInput = document.getElementById('chat-nombre-usuario').value.trim();
+                const categoria = document.getElementById('chat-categoria').value;
+                mensajes.push({
+                    emisor: 'usuario',
+                    autor: nombreInput ? `${nombreInput} (${categoria})` : `Visitante (${categoria})`,
+                    texto,
+                    hora
+                });
+                mensajes.push({
+                    emisor: 'studio',
+                    autor: 'OL 3D STUDIO',
+                    texto: '¡Gracias por escribir! Revisaremos tu mensaje y te responderemos.',
+                    hora
+                });
+            }
+
+            guardarMensajes(mensajes);
+            renderizarChat();
+        }
+
+        document.getElementById('form-chat-interno').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('input-chat');
+            const texto = input.value.trim();
+            if (!texto) return;
+            agregarMensajeAlChat(texto);
+            input.value = '';
+        });
+
+        function enviarMensajeRapido(texto) {
+            agregarMensajeAlChat(texto);
+        }
+
+        function toggleChat() {
+            const ventana = document.getElementById('ventana-chat');
+            ventana.classList.toggle('abierta');
+            if (ventana.classList.contains('abierta')) renderizarChat();
+        }
+
+        function aplicarEstadoModoTaller(activo) {
+            const btnAdmin = document.getElementById('btn-admin');
+            const estadoRol = document.getElementById('estado-rol-chat');
+            const barraCliente = document.getElementById('barra-cliente');
+            const inputChat = document.getElementById('input-chat');
+
+            esModoTaller = activo;
+            if (btnAdmin) btnAdmin.textContent = activo ? '🔓 Taller' : '🔒 Taller';
+            if (estadoRol) estadoRol.textContent = activo ? '● Modo Taller activo' : '● Dudas y feedback';
+            if (barraCliente) barraCliente.style.display = activo ? 'none' : 'flex';
+            if (inputChat) inputChat.placeholder = activo ? 'Responder como taller...' : 'Escribe un mensaje...';
+            renderizarColoresEnSitio();
+        }
+
+        function abrirTallerDirecto() {
+            if (esModoTaller) {
+                cambiarVista('vista-admin');
+                return;
+            }
+            const clave = prompt('Clave del taller:');
+            if (clave === 'ol3d') {
+                aplicarEstadoModoTaller(true);
+                cambiarVista('vista-admin');
+            } else if (clave !== null) {
+                alert('Clave incorrecta.');
+            }
+        }
+
+        function salirModoTaller() {
+            aplicarEstadoModoTaller(false);
+            if (document.getElementById('vista-admin').classList.contains('activa')) {
+                cambiarVista('vista-inicio');
+            }
+        }
+
+        function alternarModoAdmin() {
+            if (!esModoTaller) {
+                const clave = prompt('Clave del taller:');
+                if (clave === 'ol3d') {
+                    aplicarEstadoModoTaller(true);
+                    toggleChat();
+                    cambiarVista('vista-admin');
+                } else if (clave !== null) {
+                    alert('Clave incorrecta.');
+                }
+            } else {
+                salirModoTaller();
+            }
+        }
+
+        renderizarColoresEnSitio();
+        if (typeof actualizarCalculadora === 'function') actualizarCalculadora();
+
+        renderizarChat();
+        (function quitarCalculadoraDeVista() {
+  const palabras = ['calculadora', 'cotizador', 'presupuesto'];
+  const limpiarNodos = () => {
+    document.querySelectorAll('a, button, li, section, div, article, aside, form').forEach((el) => {
+      if (el.id === 'ventana-chat' || el.closest('#ventana-chat')) return;
+      const texto = ((el.id || '') + ' ' + (el.className || '') + ' ' + (el.textContent || '')).toLowerCase();
+      if (palabras.some((p) => texto.includes(p)) && el.textContent.trim().length < 600) {
+        el.style.display = 'none';
+        el.dataset.ocultadoCalc = 'true';
+      }
+    });
+  };
+  document.addEventListener('DOMContentLoaded', limpiarNodos);
+  setTimeout(limpiarNodos, 400);
+})();
+
+    </script>
+</body>
+</html>

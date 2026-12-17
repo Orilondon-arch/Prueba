@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OL 3D STUDIO | App Taller</title>
+
+    <!-- Configuración para instalar como App en iPhone / Android -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OL Taller">
+    <meta name="theme-color" content="#0E1418">
+    <link rel="icon" type="image/jpeg" href="logo.jpeg">
+    <link rel="apple-touch-icon" href="logo.jpeg">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0E1418;
+            --card: #162026;
+            --card-2: #1C2931;
+            --text: #F4F8F7;
+            --muted: #9FB0B8;
+            --accent: #16796F;
+            --accent-hover: #1E9689;
+            --mint: #38B2A3;
+            --mint-soft: rgba(56, 178, 163, 0.14);
+            --border: rgba(255, 255, 255, 0.09);
+            --danger: #EF4444;
+            --ws-green: #25D366;
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, .code-badge, .stat-num {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* --- LOGIN --- */
+        .login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: radial-gradient(circle at top, rgba(22, 121, 111, 0.25), transparent 60%), var(--bg);
+        }
+
+        .login-box {
+            max-width: 400px;
+            width: 100%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 2rem;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+        }
+
+        .login-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.2rem;
+        }
+
+        .login-top img {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        .login-top span {
+            font-size: 0.76rem;
+            color: var(--mint);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .login-box h1 { font-size: 1.5rem; margin-bottom: 0.3rem; }
+        .login-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.2rem; }
+
+        .field { margin-bottom: 0.9rem; }
+        .field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 0.35rem; }
+        .field input, .field select, .field textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+        .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--mint); }
+
+        .btn {
+            border: none;
+            border-radius: 11px;
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: 0.18s ease;
+        }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+        .btn-danger { background: rgba(239, 68, 68, 0.15); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.35); }
+        .btn-ws {
+            background: rgba(37, 211, 102, 0.16);
+            color: #6EE7B7;
+            border: 1px solid rgba(37, 211, 102, 0.4);
+            text-decoration: none;
+        }
+        .btn-ws:hover {
+            background: rgba(37, 211, 102, 0.28);
+        }
+        .btn-ws-full {
+            width: 100%;
+            padding: 9px 12px;
+            font-size: 0.86rem;
+        }
+
+        /* --- APP SHELL --- */
+        .app-shell { display: none; min-height: 100vh; flex-direction: column; }
+        .app-shell.active { display: flex; }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(14, 20, 24, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .brand { display: flex; align-items: center; gap: 9px; }
+        .brand img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+        .brand strong { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; }
+
+        .sync-pill {
+            font-size: 0.74rem;
+            padding: 3px 9px;
+            border-radius: 99px;
+            background: var(--mint-soft);
+            color: var(--mint);
+            font-weight: 700;
+        }
+
+        .top-actions { display: flex; gap: 0.45rem; align-items: center; }
+
+        .tabs {
+            display: flex;
+            gap: 0.35rem;
+            padding: 0.6rem 1.2rem 0;
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: var(--card);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+        .main-wrap {
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.1rem 1.2rem 2rem;
+            flex: 1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.65rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.8rem 0.9rem;
+        }
+        .stat-card span { font-size: 0.76rem; color: var(--muted); display: block; }
+        .stat-num { font-size: 1.45rem; font-weight: 700; color: var(--mint); }
+
+        .section-panel { display: none; }
+        .section-panel.active { display: block; }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .filters-left { display: flex; flex-wrap: wrap; gap: 0.55rem; flex: 1; }
+        .filters-left input, .filters-left select {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-size: 0.88rem;
+        }
+        .filters-left input { min-width: 190px; flex: 1; }
+
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+            gap: 0.95rem;
+        }
+
+        .order-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .order-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+        .code-badge { background: var(--mint-soft); color: var(--mint); padding: 3px 10px; border-radius: 99px; font-size: 0.82rem; font-weight: 700; }
+        .origin-tag { font-size: 0.72rem; color: var(--muted); }
+        .order-meta { font-size: 0.87rem; color: var(--muted); }
+        .order-meta strong { color: var(--text); }
+
+        .order-actions {
+            display: flex;
+            gap: 0.45rem;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 0.55rem;
+            border-top: 1px solid var(--border);
+        }
+        .order-actions select {
+            flex: 1;
+            padding: 8px 9px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.84rem;
+        }
+
+        .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+        .box-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem; }
+        .box-card h3 { margin-bottom: 0.8rem; font-size: 1.1rem; }
+
+        .color-row, .todo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            padding: 0.65rem 0.75rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+        }
+        .color-left { display: flex; align-items: center; gap: 8px; }
+        .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.3); }
+
+        .todo-item label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; font-size: 0.9rem; }
+        .todo-done { text-decoration: line-through; color: var(--muted); }
+
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 100;
+        }
+        .modal-bg.open { display: flex; }
+        .modal-box { max-width: 460px; width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 1.4rem; }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+
+        @media (max-width: 640px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .row-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN -->
+    <div class="login-screen" id="login-screen">
+        <div class="login-box">
+            <div class="login-top">
+                <img src="logo.jpeg" alt="OL 3D STUDIO">
+                <div>
+                    <span>OL 3D STUDIO</span>
+                    <div>Acceso Taller</div>
+                </div>
+            </div>
+            <h1>Tu panel en la mano</h1>
+            <p>Sincronizado con los pedidos de tu página web.</p>
+
+            <div class="field">
+                <label for="login-pin">Clave personal</label>
+                <input type="password" id="login-pin" placeholder="Clave: ol3d" onkeydown="if(event.key==='Enter') intentarLogin()">
+            </div>
+
+            <button type="button" class="btn btn-primary" style="width: 100%;" onclick="intentarLogin()">Entrar →</button>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div class="app-shell" id="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <img src="logo.jpeg" alt="OL">
+                <strong>OL TALLER</strong>
+                <span class="sync-pill" id="sync-status">Listo</span>
+            </div>
+
+            <div class="top-actions">
+                <button type="button" class="btn btn-primary" id="btn-sync" onclick="sincronizarTodo()">↻ Sincronizar</button>
+                <button type="button" class="btn btn-ghost" onclick="cerrarSesion()">Salir</button>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button type="button" class="tab-btn active" onclick="cambiarTab('tab-pedidos', this)">Pedidos</button>
+            <button type="button" class="tab-btn" onclick="cambiarTab('tab-colores', this)">Colores</button>
+            <button type="button" class="tab-btn" onclick="cambiarTab('tab-notas', this)">Pendientes y Notas</button>
+            <button type="button" class="tab-btn" onclick="cambiarTab('tab-config', this)">Ajustes</button>
+        </nav>
+
+        <main class="main-wrap">
+            <section class="stats-grid">
+                <div class="stat-card"><span>Total</span><div class="stat-num" id="st-total">0</div></div>
+                <div class="stat-card"><span>Revisión</span><div class="stat-num" id="st-rev">0</div></div>
+                <div class="stat-card"><span>Imprimiendo</span><div class="stat-num" id="st-imp">0</div></div>
+                <div class="stat-card"><span>Listos</span><div class="stat-num" id="st-listo">0</div></div>
+            </section>
+
+            <!-- PEDIDOS -->
+            <section class="section-panel active" id="tab-pedidos">
+                <div class="toolbar">
+                    <div class="filters-left">
+                        <input type="text" id="filtro-texto" placeholder="Buscar código, cliente o pieza..." oninput="renderPedidos()">
+                        <select id="filtro-estado" onchange="renderPedidos()">
+                            <option value="todos">Todos los estados</option>
+                            <option value="En revisión">En revisión</option>
+                            <option value="Imprimiendo">Imprimiendo</option>
+                            <option value="Acabado / Detalles">Acabado / Detalles</option>
+                            <option value="Listo para entregar">Listo para entregar</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="abrirModalPedido()">+ Nuevo</button>
+                </div>
+
+                <div class="orders-grid" id="orders-grid"></div>
+            </section>
+
+            <!-- COLORES -->
+            <section class="section-panel" id="tab-colores">
+                <div class="two-col">
+                    <div class="box-card">
+                        <h3>Colores en taller (sincroniza con la web)</h3>
+                        <div id="colors-list"></div>
+                    </div>
+                    <div class="box-card">
+                        <h3>Nuevo color</h3>
+                        <div class="field">
+                            <label for="nuevo-color-nombre">Nombre</label>
+                            <input type="text" id="nuevo-color-nombre" placeholder="Ej. Gris Plata">
+                        </div>
+                        <div class="row-2">
+                            <div class="field">
+                                <label for="nuevo-color-hex">Muestra</label>
+                                <input type="color" id="nuevo-color-hex" value="#38B2A3" style="height: 42px; padding: 4px;">
+                            </div>
+                            <div class="field">
+                                <label for="nuevo-color-mat">Material</label>
+                                <select id="nuevo-color-mat">
+                                    <option value="PLA">PLA</option>
+                                    <option value="PETG">PETG</option>
+                                    <option value="PLA / PETG">PLA / PETG</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="agregarColor()">Agregar</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NOTAS Y PENDIENTES -->
+            <section class="section-panel" id="tab-notas">
+                <div class="two-col">
+                    <div class="box-card">
+                        <h3>Pendientes del día</h3>
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.85rem;">
+                            <input type="text" id="nuevo-pendiente" placeholder="Añadir tarea..." onkeydown="if(event.key==='Enter') agregarPendiente()" style="flex:1; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text);">
+                            <button type="button" class="btn btn-primary" onclick="agregarPendiente()">+</button>
+                        </div>
+                        <div id="todos-list"></div>
+                    </div>
+
+                    <div class="box-card">
+                        <h3>Notas rápidas</h3>
+                        <div class="field">
+                            <textarea id="notas-libres" rows="8" placeholder="Medidas, precios, recordatorios..." oninput="guardarNotasLibres()"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AJUSTES -->
+            <section class="section-panel" id="tab-config">
+                <div class="two-col">
+                    <div class="box-card">
+                        <h3>Conexión con la página</h3>
+                        <div class="field">
+                            <label for="sheets-url">URL Google Apps Script</label>
+                            <input type="text" id="sheets-url">
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="guardarUrlSheets()">Guardar URL</button>
+                    </div>
+
+                    <div class="box-card">
+                        <h3>Clave y respaldo</h3>
+                        <div class="field">
+                            <label for="nueva-clave-app">Cambiar clave</label>
+                            <input type="password" id="nueva-clave-app" placeholder="Mínimo 4 caracteres">
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-ghost" onclick="cambiarClaveApp()">Actualizar clave</button>
+                            <button type="button" class="btn btn-ghost" onclick="exportarRespaldo()">Exportar JSON</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL NUEVO PEDIDO -->
+    <div class="modal-bg" id="modal-pedido" onclick="if(event.target.id==='modal-pedido') cerrarModalPedido()">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>Registrar pedido</h3>
+                <button type="button" class="btn btn-ghost" onclick="cerrarModalPedido()">✕</button>
+            </div>
+            <div class="row-2">
+                <div class="field">
+                    <label for="ped-cliente">Cliente *</label>
+                    <input type="text" id="ped-cliente" placeholder="Nombre">
+                </div>
+                <div class="field">
+                    <label for="ped-contacto">WhatsApp</label>
+                    <input type="text" id="ped-contacto" placeholder="0424-0000000">
+                </div>
+            </div>
+            <div class="field">
+                <label for="ped-pieza">Pieza *</label>
+                <input type="text" id="ped-pieza" placeholder="Ej. Llavero personalizado">
+            </div>
+            <div class="row-2">
+                <div class="field">
+                    <label for="ped-color">Color</label>
+                    <input type="text" id="ped-color" value="Negro Mate">
+                </div>
+                <div class="field">
+                    <label for="ped-cant">Cantidad</label>
+                    <input type="number" id="ped-cant" value="1" min="1">
+                </div>
+            </div>
+            <div class="field">
+                <label for="ped-nota">Nota interna</label>
+                <input type="text" id="ped-nota" placeholder="Anticipo, entrega...">
+            </div>
+            <div style="display: flex; gap: 0.6rem; justify-content: flex-end;">
+                <button type="button" class="btn btn-ghost" onclick="cerrarModalPedido()">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="crearPedido()">Guardar y subir</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'ol3d_personal_app_v2';
+        const CLAVE_COLORES_WEB = 'ol3d_colores_estado';
+        const CLAVE_NOTAS_WEB = 'ol3d_notas_taller';
+        const CLAVE_PEDIDOS_WEB = 'ol3d_pedidos_locales';
+        const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxyPyCGiZJh7tnneMrB6VaBZkpeCf20DEcGsLIRHKjTVk_PxuL8rS2soR-cEb6-5w/exec';
+
+        const estadoInicial = {
+            clave: 'ol3d',
+            sheetsUrl: DEFAULT_SHEETS_URL,
+            pedidos: [],
+            colores: [
+                { id: 'c1', nombre: 'Negro Mate', hex: '#11181C', material: 'PLA / PETG', estado: 'por_confirmar' },
+                { id: 'c2', nombre: 'Blanco', hex: '#FFFFFF', material: 'PLA / PETG', estado: 'por_confirmar' },
+                { id: 'c3', nombre: 'Verde Estudio', hex: '#16796F', material: 'PLA base', estado: 'por_confirmar' },
+                { id: 'c4', nombre: 'Verde Menta', hex: '#38B2A3', material: 'PLA / Acento', estado: 'por_confirmar' },
+                { id: 'c5', nombre: 'Rosa Pastel', hex: '#F472B6', material: 'PLA', estado: 'por_confirmar' },
+                { id: 'c6', nombre: 'Azul', hex: '#2563EB', material: 'PLA / PETG', estado: 'por_confirmar' }
+            ],
+            pendientes: [],
+            notasLibres: ''
+        };
+
+        let db = cargarDB();
+
+        function cargarDB() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const base = raw ? { ...structuredClone(estadoInicial), ...JSON.parse(raw) } : structuredClone(estadoInicial);
+                const coloresWeb = JSON.parse(localStorage.getItem(CLAVE_COLORES_WEB) || '{}');
+                base.colores.forEach(c => {
+                    if (coloresWeb[c.nombre]) c.estado = coloresWeb[c.nombre];
+                });
+                return base;
+            } catch {
+                return structuredClone(estadoInicial);
+            }
+        }
+
+        function guardarDB() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            const mapaColores = {};
+            db.colores.forEach(c => { mapaColores[c.nombre] = c.estado; });
+            localStorage.setItem(CLAVE_COLORES_WEB, JSON.stringify(mapaColores));
+        }
+
+        function setSyncPill(texto) {
+            document.getElementById('sync-status').textContent = texto;
+        }
+
+        function intentarLogin() {
+            const pin = document.getElementById('login-pin').value;
+            if (pin === db.clave) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('app-shell').classList.add('active');
+                document.getElementById('sheets-url').value = db.sheetsUrl;
+                renderTodo();
+                sincronizarTodo();
+            } else {
+                alert('Clave incorrecta.');
+            }
+        }
+
+        function cerrarSesion() {
+            document.getElementById('login-pin').value = '';
+            document.getElementById('app-shell').classList.remove('active');
+            document.getElementById('login-screen').style.display = 'flex';
+        }
+
+        function cambiarTab(tabId, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        async function sincronizarTodo() {
+            const btn = document.getElementById('btn-sync');
+            btn.disabled = true;
+            setSyncPill('Sincronizando...');
+
+            const notasWeb = JSON.parse(localStorage.getItem(CLAVE_NOTAS_WEB) || '{}');
+            const localesWeb = JSON.parse(localStorage.getItem(CLAVE_PEDIDOS_WEB) || '[]');
+            let remotos = [];
+
+            try {
+                const resp = await fetch(`${db.sheetsUrl}?q=OL-`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data && Array.isArray(data.pedidos)) remotos = data.pedidos;
+                }
+                setSyncPill('Conectado');
+            } catch (e) {
+                console.warn('Sin conexión a Sheets, usando respaldo local:', e);
+                setSyncPill('Modo Local');
+            } finally {
+                btn.disabled = false;
+            }
+
+            const mapa = new Map();
+
+            db.pedidos.forEach(p => {
+                if (p.codigo) mapa.set(p.codigo, p);
+            });
+
+            localesWeb.forEach(p => {
+                if (!p.codigo) return;
+                const previo = mapa.get(p.codigo) || {};
+                mapa.set(p.codigo, {
+                    id: previo.id || p.codigo,
+                    codigo: p.codigo,
+                    fecha: p.fecha || previo.fecha || '',
+                    cliente: p.cliente || previo.cliente || 'Cliente',
+                    contacto: p.contacto || previo.contacto || '—',
+                    pieza: p.producto || previo.pieza || 'Pieza 3D',
+                    color: p.color || previo.color || 'A confirmar',
+                    cantidad: p.cantidad || previo.cantidad || 1,
+                    estado: p.estado || previo.estado || 'En revisión',
+                    nota: notasWeb[p.codigo] || previo.nota || '',
+                    origen: 'Web'
+                });
+            });
+
+            remotos.forEach(p => {
+                if (!p.codigo) return;
+                const previo = mapa.get(p.codigo) || {};
+                mapa.set(p.codigo, {
+                    id: previo.id || p.codigo,
+                    codigo: p.codigo,
+                    fecha: p.fecha || previo.fecha || '',
+                    cliente: p.cliente || previo.cliente || 'Cliente',
+                    contacto: p.contacto || previo.contacto || '—',
+                    pieza: p.producto || previo.pieza || 'Pieza 3D',
+                    color: p.color || previo.color || 'A confirmar',
+                    cantidad: p.cantidad || previo.cantidad || 1,
+                    estado: p.estado || previo.estado || 'En revisión',
+                    nota: notasWeb[p.codigo] || previo.nota || '',
+                    origen: 'Google Sheets'
+                });
+            });
+
+            db.pedidos = Array.from(mapa.values());
+            guardarDB();
+            renderPedidos();
+        }
+
+        function abrirModalPedido() { document.getElementById('modal-pedido').classList.add('open'); }
+        function cerrarModalPedido() { document.getElementById('modal-pedido').classList.remove('open'); }
+
+        function crearPedido() {
+            const cliente = document.getElementById('ped-cliente').value.trim();
+            const pieza = document.getElementById('ped-pieza').value.trim();
+            if (!cliente || !pieza) { alert('Completa cliente y pieza.'); return; }
+
+            const codigo = 'OL-' + Math.floor(1000 + Math.random() * 9000);
+            const contacto = document.getElementById('ped-contacto').value.trim() || '—';
+            const color = document.getElementById('ped-color').value.trim() || 'Negro Mate';
+            const cantidad = Number(document.getElementById('ped-cant').value) || 1;
+            const nota = document.getElementById('ped-nota').value.trim();
+            const fecha = new Date().toLocaleDateString('es-VE');
+
+            const nuevo = {
+                id: codigo,
+                codigo,
+                fecha,
+                cliente,
+                contacto,
+                pieza,
+                color,
+                cantidad,
+                nota,
+                estado: 'En revisión',
+                origen: 'App Personal'
+            };
+
+            db.pedidos.unshift(nuevo);
+            if (nota) actualizarNotaPedido(codigo, nota);
+            guardarDB();
+
+            fetch(db.sheetsUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    codigo,
+                    tipoPedido: 'Taller Directo',
+                    cliente,
+                    contacto,
+                    producto: pieza,
+                    color,
+                    cantidad: String(cantidad),
+                    fechaEntrega: 'A coordinar',
+                    detalles: nota,
+                    canal: 'APP',
+                    estado: 'En revisión'
+                })
+            }).catch(err => console.warn('Pendiente de subida:', err));
+
+            cerrarModalPedido();
+            document.getElementById('ped-cliente').value = '';
+            document.getElementById('ped-contacto').value = '';
+            document.getElementById('ped-pieza').value = '';
+            document.getElementById('ped-nota').value = '';
+            renderPedidos();
+        }
+
+        function cambiarEstadoPedido(codigo, nuevoEstado) {
+            const item = db.pedidos.find(p => p.codigo === codigo);
+            if (item) {
+                item.estado = nuevoEstado;
+                guardarDB();
+                renderStats();
+            }
+
+            const localesWeb = JSON.parse(localStorage.getItem(CLAVE_PEDIDOS_WEB) || '[]');
+            const idx = localesWeb.findIndex(p => p.codigo === codigo);
+            if (idx !== -1) {
+                localesWeb[idx].estado = nuevoEstado;
+                localStorage.setItem(CLAVE_PEDIDOS_WEB, JSON.stringify(localesWeb));
+            }
+
+            fetch(db.sheetsUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ accion: 'actualizarEstado', codigo, estado: nuevoEstado })
+            }).catch(err => console.warn('Error actualizando estado:', err));
+        }
+
+        function actualizarNotaPedido(codigo, nota) {
+            const item = db.pedidos.find(p => p.codigo === codigo);
+            if (item) { item.nota = nota; guardarDB(); }
+            const notasWeb = JSON.parse(localStorage.getItem(CLAVE_NOTAS_WEB) || '{}');
+            notasWeb[codigo] = nota;
+            localStorage.setItem(CLAVE_NOTAS_WEB, JSON.stringify(notasWeb));
+        }
+
+        function eliminarVistaLocal(codigo) {
+            if (!confirm('¿Quitar de la lista local? (Si está en Google Sheets, bórralo también de la hoja)')) return;
+            db.pedidos = db.pedidos.filter(p => p.codigo !== codigo);
+            const localesWeb = JSON.parse(localStorage.getItem(CLAVE_PEDIDOS_WEB) || '[]').filter(p => p.codigo !== codigo);
+            localStorage.setItem(CLAVE_PEDIDOS_WEB, JSON.stringify(localesWeb));
+            guardarDB();
+            renderPedidos();
+        }
+
+        function extraerTelefonoWhatsApp(contacto) {
+            if (!contacto) return '';
+            const texto = String(contacto);
+            // Buscar patrones de teléfono venezolano o internacional aunque vengan mezclados con correo
+            const matchVe = texto.match(/(?:\+?58[\s.-]*)?0?(4\d{2}|2\d{2})[\s.-]*(\d{3})[\s.-]*(\d{4})/);
+            if (matchVe) {
+                return '58' + matchVe[1] + matchVe[2] + matchVe[3];
+            }
+            const soloDigitos = texto.replace(/\D/g, '');
+            if (soloDigitos.startsWith('04') && soloDigitos.length === 11) return '58' + soloDigitos.substring(1);
+            if (soloDigitos.startsWith('4') && soloDigitos.length === 10) return '58' + soloDigitos;
+            if (soloDigitos.startsWith('58') && soloDigitos.length >= 12) return soloDigitos.substring(0, 12);
+            if (soloDigitos.length >= 10 && soloDigitos.length <= 15) return soloDigitos;
+            return '';
+        }
+
+        function abrirWhatsAppCliente(codigo) {
+            const p = db.pedidos.find(x => x.codigo === codigo);
+            if (!p) return;
+            const estadoActual = p.estado || 'En revisión';
+            const mensaje = `Hola *${p.cliente}*, te escribimos de *OL 3D STUDIO*. Tu pedido *${p.codigo}* (${p.pieza}) está en: *${estadoActual}*.`;
+            const wa = extraerTelefonoWhatsApp(p.contacto);
+
+            if (wa) {
+                window.open(`https://wa.me/${wa}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+            } else {
+                const numeroManual = prompt(`Este pedido tiene "${p.contacto}". Escribe el número de WhatsApp del cliente (ej. 04241234567) para abrir el chat:`);
+                if (!numeroManual) return;
+                const waManual = extraerTelefonoWhatsApp(numeroManual);
+                if (waManual) {
+                    p.contacto = numeroManual.trim();
+                    guardarDB();
+                    renderPedidos();
+                    window.open(`https://wa.me/${waManual}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+                } else {
+                    alert('Número no válido. Escribe el código de área y los 7 dígitos (ej. 04241234567).');
+                }
+            }
+        }
+
+        function renderStats() {
+            document.getElementById('st-total').textContent = db.pedidos.length;
+            document.getElementById('st-rev').textContent = db.pedidos.filter(p => (p.estado || '').toLowerCase().includes('revis')).length;
+            document.getElementById('st-imp').textContent = db.pedidos.filter(p => (p.estado || '').toLowerCase().includes('imprim')).length;
+            document.getElementById('st-listo').textContent = db.pedidos.filter(p => (p.estado || '').toLowerCase().includes('listo')).length;
+        }
+
+        function renderPedidos() {
+            renderStats();
+            const grid = document.getElementById('orders-grid');
+            const q = document.getElementById('filtro-texto').value.trim().toLowerCase();
+            const est = document.getElementById('filtro-estado').value;
+
+            const lista = db.pedidos.filter(p => {
+                const estadoActual = p.estado || 'En revisión';
+                const okEst = est === 'todos' || estadoActual === est;
+                const txt = `${p.codigo} ${p.cliente} ${p.pieza} ${p.color} ${p.nota || ''}`.toLowerCase();
+                return okEst && (!q || txt.includes(q));
+            });
+
+            if (!lista.length) {
+                grid.innerHTML = `<div class="box-card" style="grid-column: 1 / -1; color: var(--muted);">No hay pedidos aún. Cuando alguien pida en la web o pulses <strong>+ Nuevo</strong>, aparecerán aquí.</div>`;
+                return;
+            }
+
+            const estados = ['En revisión', 'Imprimiendo', 'Acabado / Detalles', 'Listo para entregar'];
+            grid.innerHTML = lista.map(p => {
+                const estadoActual = p.estado || 'En revisión';
+                const wa = extraerTelefonoWhatsApp(p.contacto);
+                const msg = encodeURIComponent(`Hola *${p.cliente}*, te escribimos de *OL 3D STUDIO*. Tu pedido *${p.codigo}* (${p.pieza}) está en: *${estadoActual}*.`);
+                const botonWhatsApp = wa
+                    ? `<a href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener" class="btn btn-ws btn-ws-full">💬 Escribir por WhatsApp (${p.contacto})</a>`
+                    : `<button type="button" class="btn btn-ws btn-ws-full" onclick="abrirWhatsAppCliente('${p.codigo}')">💬 Abrir WhatsApp</button>`;
+
+                return `
+                    <article class="order-card">
+                        <div class="order-head">
+                            <span class="code-badge">${p.codigo}</span>
+                            <span class="origin-tag">${p.fecha || ''}</span>
+                        </div>
+                        <div class="order-meta">
+                            <div><strong>Cliente:</strong> ${p.cliente}</div>
+                            <div><strong>Contacto:</strong> ${p.contacto}</div>
+                            <div><strong>Pieza:</strong> ${p.pieza}</div>
+                            <div><strong>Color / Cant.:</strong> ${p.color} · ${p.cantidad}</div>
+                        </div>
+                        ${botonWhatsApp}
+                        <input type="text" value="${(p.nota || '').replace(/"/g, '&quot;')}" placeholder="Nota interna..." oninput="actualizarNotaPedido('${p.codigo}', this.value)" style="padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:0.84rem;">
+                        <div class="order-actions">
+                            <select onchange="cambiarEstadoPedido('${p.codigo}', this.value); renderPedidos();">
+                                ${estados.map(s => `<option value="${s}" ${s === estadoActual ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                            <button type="button" class="btn btn-danger" onclick="eliminarVistaLocal('${p.codigo}')">✕</button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderColores() {
+            const wrap = document.getElementById('colors-list');
+            wrap.innerHTML = db.colores.map(c => `
+                <div class="color-row">
+                    <div class="color-left">
+                        <span class="dot" style="background:${c.hex}"></span>
+                        <div>
+                            <strong>${c.nombre}</strong>
+                            <div style="font-size:0.78rem; color:var(--muted);">${c.material}</div>
+                        </div>
+                    </div>
+                    <select onchange="cambiarEstadoColor('${c.id}', this.value)" style="padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:0.82rem;">
+                        <option value="disponible" ${c.estado === 'disponible' ? 'selected' : ''}>Disponible</option>
+                        <option value="por_confirmar" ${c.estado === 'por_confirmar' ? 'selected' : ''}>Por confirmar</option>
+                        <option value="agotado" ${c.estado === 'agotado' ? 'selected' : ''}>Agotado</option>
+                    </select>
+                </div>
+            `).join('');
+        }
+
+        function cambiarEstadoColor(id, estado) {
+            const c = db.colores.find(x => x.id === id);
+            if (c) { c.estado = estado; guardarDB(); }
+        }
+
+        function agregarColor() {
+            const nombre = document.getElementById('nuevo-color-nombre').value.trim();
+            if (!nombre) return;
+            db.colores.push({
+                id: 'c_' + Date.now(),
+                nombre,
+                hex: document.getElementById('nuevo-color-hex').value,
+                material: document.getElementById('nuevo-color-mat').value,
+                estado: 'disponible'
+            });
+            document.getElementById('nuevo-color-nombre').value = '';
+            guardarDB();
+            renderColores();
+        }
+
+        function agregarPendiente() {
+            const input = document.getElementById('nuevo-pendiente');
+            const texto = input.value.trim();
+            if (!texto) return;
+            db.pendientes.unshift({ id: 't_' + Date.now(), texto, hecha: false });
+            input.value = '';
+            guardarDB();
+            renderPendientes();
+        }
+
+        function togglePendiente(id) {
+            const t = db.pendientes.find(x => x.id === id);
+            if (t) { t.hecha = !t.hecha; guardarDB(); renderPendientes(); }
+        }
+
+        function borrarPendiente(id) {
+            db.pendientes = db.pendientes.filter(x => x.id !== id);
+            guardarDB();
+            renderPendientes();
+        }
+
+        function renderPendientes() {
+            const wrap = document.getElementById('todos-list');
+            document.getElementById('notas-libres').value = db.notasLibres || '';
+            if (!db.pendientes.length) {
+                wrap.innerHTML = `<p style="color:var(--muted); font-size:0.88rem;">Sin pendientes.</p>`;
+                return;
+            }
+            wrap.innerHTML = db.pendientes.map(t => `
+                <div class="todo-item">
+                    <label>
+                        <input type="checkbox" ${t.hecha ? 'checked' : ''} onchange="togglePendiente('${t.id}')">
+                        <span class="${t.hecha ? 'todo-done' : ''}">${t.texto}</span>
+                    </label>
+                    <button type="button" class="btn btn-danger" style="padding:5px 9px; font-size:0.78rem;" onclick="borrarPendiente('${t.id}')">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function guardarNotasLibres() {
+            db.notasLibres = document.getElementById('notas-libres').value;
+            guardarDB();
+        }
+
+        function guardarUrlSheets() {
+            db.sheetsUrl = document.getElementById('sheets-url').value.trim();
+            guardarDB();
+            alert('URL guardada.');
+        }
+
+        function cambiarClaveApp() {
+            const nueva = document.getElementById('nueva-clave-app').value;
+            if (nueva.length < 4) { alert('Mínimo 4 caracteres.'); return; }
+            db.clave = nueva;
+            document.getElementById('nueva-clave-app').value = '';
+            guardarDB();
+            alert('Clave actualizada.');
+        }
+
+        function exportarRespaldo() {
+            const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ol3d-taller-respaldo.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function renderTodo() {
+            renderPedidos();
+            renderColores();
+            renderPendientes();
+        }
+    </script>
+</body>
+</html>
