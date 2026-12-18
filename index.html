@@ -3916,21 +3916,30 @@
         if (typeof actualizarCalculadora === 'function') actualizarCalculadora();
 
         renderizarChat();
-        (function quitarCalculadoraDeVista() {
+    (function quitarCalculadoraDeVista() {
   const palabras = ['calculadora', 'cotizador', 'presupuesto'];
   const limpiarNodos = () => {
-    document.querySelectorAll('a, button, li, section, div, article, aside, form').forEach((el) => {
+    document.querySelectorAll('a, button, li').forEach((el) => {
       if (el.id === 'ventana-chat' || el.closest('#ventana-chat')) return;
+      if (el.querySelectorAll('a, button').length > 1) return;
       const texto = ((el.id || '') + ' ' + (el.className || '') + ' ' + (el.textContent || '')).toLowerCase();
-      if (palabras.some((p) => texto.includes(p)) && el.textContent.trim().length < 600) {
+      if (palabras.some((p) => texto.includes(p)) && el.textContent.trim().length < 80) {
         el.style.display = 'none';
-        el.dataset.ocultadoCalc = 'true';
+      }
+    });
+    document.querySelectorAll('section, article, form, div[id*="calc"], div[id*="cotiz"]').forEach((el) => {
+      if (el.id === 'ventana-chat' || el.closest('#ventana-chat')) return;
+      if (el.closest('nav, header')) return;
+      const idClase = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
+      if (palabras.some((p) => idClase.includes(p))) {
+        el.style.display = 'none';
       }
     });
   };
   document.addEventListener('DOMContentLoaded', limpiarNodos);
   setTimeout(limpiarNodos, 400);
 })();
+  
 
     </script>
 </body>
